@@ -18,7 +18,7 @@ export const Route = createFileRoute("/")({
       { title: "MondayPilot · Board intelligence" },
       {
         name: "description",
-        content: "Live metrics across every Monday.com board, with an AI analyst on top.",
+        content: "Live metrics across every Monday.com board, with an AI analyst on top of the data.",
       },
     ],
   }),
