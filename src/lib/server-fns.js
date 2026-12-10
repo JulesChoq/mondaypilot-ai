@@ -105,13 +105,13 @@ export const getIntegrationStatus = createServerFn({ method: "GET" })
   .middleware([requireUser])
   .handler(async ({ context }) => {
     const base44 = context.getBase44();
-    const [syncPage, boardPage] = await Promise.all([
+    const [syncPage, boardCount] = await Promise.all([
       base44.entities.SyncLog.filter({}, { sort: "-created_date", limit: 1 }),
-      base44.entities.Board.filter({}, { limit: 1 }),
+      base44.entities.Board.count({}),
     ]);
     return {
       mondayConfigured: isMondayConfigured(),
-      boardCount: pageItems(boardPage).length,
+      boardCount,
       lastSync: pageItems(syncPage)[0] ?? null,
     };
   });

@@ -38,7 +38,7 @@ function Integrations() {
         >
           <p>
             {monday?.mondayConfigured
-              ? `${monday.boardCount} boards mirrored · synced ${relativeTime(monday.lastSync?.created_date)}`
+              ? `${monday.boardCount} ${monday.boardCount === 1 ? "board" : "boards"} mirrored · synced ${relativeTime(monday.lastSync?.created_date)}`
               : "Add your personal Monday API token (avatar → Developers → My access tokens) as MONDAY_API_TOKEN in the app's Secrets page."}
           </p>
           <p>
