@@ -1,0 +1,51 @@
+export const TONE_COLORS = {
+  done: "#00c875",
+  working: "#fdab3d",
+  stuck: "#e2445c",
+  review: "#a25ddc",
+  idle: "#8b93a1",
+};
+
+export const TONE_LABELS = {
+  done: "Done",
+  working: "In progress",
+  stuck: "Stuck",
+  review: "In review",
+  idle: "Not started",
+};
+
+export function statusTone(label = "") {
+  const value = String(label).toLowerCase();
+  if (/done|complete|closed|shipped|approved|live/.test(value)) return "done";
+  if (/stuck|block|hold|waiting|overdue|escalat/.test(value)) return "stuck";
+  if (/review|qa|verify|feedback|approval/.test(value)) return "review";
+  if (/not started|todo|to do|new|backlog|planned|idea|later/.test(value)) return "idle";
+  if (/working|progress|doing|active|started|ongoing/.test(value)) return "working";
+  return "idle";
+}
+
+export function breakdownSegments(breakdown = {}) {
+  return Object.entries(breakdown)
+    .filter(([, count]) => Number(count) > 0)
+    .map(([label, count]) => ({
+      label,
+      count: Number(count),
+      tone: statusTone(label),
+      color: TONE_COLORS[statusTone(label)],
+    }))
+    .sort((a, b) => b.count - a.count);
+}
+
+export function totalsByTone(boards = []) {
+  const totals = { done: 0, working: 0, stuck: 0, review: 0, idle: 0 };
+  let items = 0;
+  for (const board of boards) {
+    for (const [label, count] of Object.entries(board.status_breakdown ?? {})) {
+      const value = Number(count) || 0;
+      totals[statusTone(label)] += value;
+      items += value;
+    }
+  }
+  const completion = items > 0 ? Math.round((totals.done / items) * 100) : 0;
+  return { ...totals, items, completion };
+}

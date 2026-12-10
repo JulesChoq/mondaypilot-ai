@@ -1,0 +1,77 @@
+{
+  "name": "Board",
+  "type": "object",
+  "properties": {
+    "monday_board_id": {
+      "type": "string",
+      "description": "The Monday.com board id this record mirrors"
+    },
+    "name": {
+      "type": "string",
+      "description": "Board name"
+    },
+    "workspace": {
+      "type": "string",
+      "description": "Monday workspace name"
+    },
+    "board_kind": {
+      "type": "string",
+      "description": "public or private"
+    },
+    "monday_url": {
+      "type": "string",
+      "description": "Link back to the board in Monday"
+    },
+    "item_count": {
+      "type": "number",
+      "description": "Number of items on the board at the last sync"
+    },
+    "status_breakdown": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number"
+      },
+      "description": "Map of status label to item count"
+    },
+    "synced_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When this board was last synced"
+    }
+  },
+  "required": [
+    "monday_board_id",
+    "name"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

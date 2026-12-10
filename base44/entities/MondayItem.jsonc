@@ -1,0 +1,82 @@
+{
+  "name": "MondayItem",
+  "type": "object",
+  "properties": {
+    "monday_item_id": {
+      "type": "string",
+      "description": "The Monday.com item id"
+    },
+    "board_id": {
+      "type": "string",
+      "description": "Monday board id this item belongs to"
+    },
+    "board_name": {
+      "type": "string",
+      "description": "Board name for display"
+    },
+    "name": {
+      "type": "string",
+      "description": "Item name"
+    },
+    "group_title": {
+      "type": "string",
+      "description": "Monday group the item sits in"
+    },
+    "status_label": {
+      "type": "string",
+      "description": "Status column label"
+    },
+    "owner_name": {
+      "type": "string",
+      "description": "People column value"
+    },
+    "due_date": {
+      "type": "string",
+      "description": "Date column value"
+    },
+    "monday_updated_at": {
+      "type": "string",
+      "description": "When the item last changed in Monday"
+    },
+    "item_url": {
+      "type": "string",
+      "description": "Link to the item in Monday"
+    }
+  },
+  "required": [
+    "monday_item_id",
+    "board_id",
+    "name"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

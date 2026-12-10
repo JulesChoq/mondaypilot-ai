@@ -1,0 +1,64 @@
+{
+  "name": "SyncLog",
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "success",
+        "error"
+      ],
+      "enumColors": [
+        "green",
+        "red"
+      ],
+      "description": "Outcome of the sync run"
+    },
+    "boards_synced": {
+      "type": "number",
+      "description": "Boards written in this run"
+    },
+    "items_synced": {
+      "type": "number",
+      "description": "Items written in this run"
+    },
+    "message": {
+      "type": "string",
+      "description": "Error detail, when the run failed"
+    }
+  },
+  "required": [
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

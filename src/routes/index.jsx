@@ -1,27 +1,131 @@
 import { createFileRoute } from "@tanstack/react-router";
+import AppShell from "@/components/shell/AppShell";
+import StatCard from "@/components/dashboard/StatCard";
+import BoardCard from "@/components/dashboard/BoardCard";
+import RecentItems from "@/components/dashboard/RecentItems";
+import FxPanel from "@/components/dashboard/FxPanel";
+import AssistantTeaser from "@/components/dashboard/AssistantTeaser";
+import SyncButton from "@/components/dashboard/SyncButton";
+import SetupNotice from "@/components/dashboard/SetupNotice";
+import useAuthedData from "@/lib/useAuthedData";
+import { getDashboard } from "@/lib/server-fns";
+import { breakdownSegments } from "@/lib/status";
 
 export const Route = createFileRoute("/")({
-  head: () => ({ meta: [{ title: "Base44 App" }] }),
-  component: HomePage,
+  ssr: false,
+  head: () => ({
+    meta: [
+      { title: "MondayPilot · Board intelligence" },
+      {
+        name: "description",
+        content: "Live metrics across every Monday.com board, with an AI analyst on top.",
+      },
+    ],
+  }),
+  component: Dashboard,
 });
 
-function HomePage() {
+function Dashboard() {
+  const { data, loading, error, reload } = useAuthedData(getDashboard);
+  const boards = (data?.boards ?? []).map((board) => ({
+    id: board.monday_board_id,
+    name: board.name,
+    workspace: board.workspace || "Workspace",
+    itemCount: board.item_count ?? 0,
+    statuses: breakdownSegments(board.status_breakdown),
+  }));
+  const kpis = data?.kpis;
+  const needsSetup = !loading && !error && boards.length === 0;
+
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-6">
-      <div className="flex max-w-sm flex-col items-center text-center">
-        <div aria-hidden="true" className="mb-8 w-40 space-y-2.5 rounded-xl border bg-card p-4 shadow-sm">
-          <div className="h-2 w-12 rounded-full bg-foreground/80" />
-          <div className="h-2 w-full rounded-full bg-muted" />
-          <div className="h-2 w-3/4 rounded-full bg-muted" />
-          <div className="grid grid-cols-3 gap-2 pt-1.5">
-            <div className="h-8 rounded-md bg-muted" />
-            <div className="h-8 rounded-md bg-muted" />
-            <div className="h-8 rounded-md bg-muted" />
-          </div>
+    <AppShell status={data?.configured ? "Live data" : "Setup needed"}>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Overview</p>
+          <h1 className="mt-2 font-display text-[38px] leading-[1.05] tracking-tight sm:text-[46px]">
+            Board intelligence
+          </h1>
+          <p className="mt-2 max-w-md text-[13px] leading-relaxed text-muted-foreground">
+            Every Monday board, its projects and tasks — in one calm place.
+          </p>
         </div>
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Your app will appear here</h1>
-        <p className="mt-2 text-balance text-sm text-muted-foreground">Describe what you want to build, and this page becomes it.</p>
+        {data?.configured ? <SyncButton onSynced={reload} lastSync={data?.lastSync} /> : null}
       </div>
-    </main>
+
+      {error ? (
+        <p className="panel mt-8 p-5 text-[13px] text-muted-foreground">{error}</p>
+      ) : null}
+
+      {loading ? (
+        <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+          {[0, 1, 2, 3].map((index) => (
+            <div key={index} className="panel h-[136px] animate-pulse" />
+          ))}
+        </div>
+      ) : null}
+
+      {needsSetup ? (
+        <div className="mt-8">
+          <SetupNotice onSynced={reload} />
+        </div>
+      ) : null}
+
+      {!loading && boards.length > 0 ? (
+        <>
+          <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+            <StatCard
+              label="Items tracked"
+              value={kpis?.items ?? 0}
+              hint={`Across ${boards.length} connected boards`}
+              accent="#c7f464"
+            />
+            <StatCard
+              label="In progress"
+              value={kpis?.working ?? 0}
+              hint="Active work right now"
+              accent="#fdab3d"
+            />
+            <StatCard
+              label="Stuck"
+              value={kpis?.stuck ?? 0}
+              hint="Blocked, waiting or on hold"
+              accent="#e2445c"
+            />
+            <StatCard
+              label="Done"
+              value={kpis?.done ?? 0}
+              trend={`${kpis?.completion ?? 0}%`}
+              hint="Completion across all boards"
+              accent="#00c875"
+            />
+          </div>
+
+          <div className="mt-10 grid gap-4 lg:grid-cols-12">
+            <section className="lg:col-span-8">
+              <div className="flex items-center justify-between">
+                <h2 className="text-[13px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                  Boards
+                </h2>
+                <span className="text-[11px] text-muted-foreground">{boards.length} connected</span>
+              </div>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                {boards.map((board) => (
+                  <BoardCard key={board.id} board={board} />
+                ))}
+              </div>
+            </section>
+
+            <aside className="space-y-3 lg:col-span-4">
+              <FxPanel />
+              <AssistantTeaser />
+            </aside>
+          </div>
+
+          <div className="mt-4">
+            <RecentItems items={data?.recentItems ?? []} />
+          </div>
+        </>
+      ) : null}
+    </AppShell>
   );
 }

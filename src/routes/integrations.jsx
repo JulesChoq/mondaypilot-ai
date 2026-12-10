@@ -1,0 +1,125 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { Github, Globe2, KeyRound, MessageCircle, Sparkles, Table2 } from "lucide-react";
+import AppShell from "@/components/shell/AppShell";
+import IntegrationCard from "@/components/integrations/IntegrationCard";
+import SyncButton from "@/components/dashboard/SyncButton";
+import useAuthedData from "@/lib/useAuthedData";
+import { getFxRates, getIntegrationStatus } from "@/lib/server-fns";
+import { relativeTime } from "@/lib/format";
+
+export const Route = createFileRoute("/integrations")({
+  ssr: false,
+  head: () => ({ meta: [{ title: "Integrations · MondayPilot" }] }),
+  component: Integrations,
+});
+
+function Integrations() {
+  const status = useAuthedData(getIntegrationStatus);
+  const fx = useAuthedData(getFxRates);
+  const monday = status.data;
+
+  return (
+    <AppShell status="5 integrations">
+      <div>
+        <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Wiring</p>
+        <h1 className="mt-2 font-display text-[36px] tracking-tight">Integrations</h1>
+        <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-muted-foreground">
+          Five connections make this app work: Monday for the data, an AI analyst, WhatsApp for
+          mobile, Okta for sign-in, and GitHub for the code itself.
+        </p>
+      </div>
+
+      <div className="mt-8 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <IntegrationCard
+          icon={Table2}
+          title="Monday.com"
+          subtitle="Boards and items"
+          status={monday?.mondayConfigured ? "connected" : "setup"}
+        >
+          <p>
+            {monday?.mondayConfigured
+              ? `${monday.boardCount} boards mirrored · synced ${relativeTime(monday.lastSync?.created_date)}`
+              : "Add your Monday API token as MONDAY_API_TOKEN in the app's Secrets page."}
+          </p>
+          <p>
+            Read through Monday's GraphQL API, then written into the app's own board and item
+            records so the dashboard and the analyst read the same source.
+          </p>
+          {monday?.mondayConfigured ? (
+            <div className="pt-1">
+              <SyncButton onSynced={status.reload} lastSync={monday.lastSync} />
+            </div>
+          ) : null}
+        </IntegrationCard>
+
+        <IntegrationCard icon={Sparkles} title="AI analyst" subtitle="monday_analyst agent" status="connected">
+          <p>
+            An app agent with read access to boards, items and sync history. It answers questions
+            about projects and tasks in plain language.
+          </p>
+          <p>Open Assistant to chat, or connect WhatsApp from the same page.</p>
+        </IntegrationCard>
+
+        <IntegrationCard
+          icon={MessageCircle}
+          title="WhatsApp"
+          subtitle="Mobile channel"
+          status="setup"
+        >
+          <p>
+            The agent speaks on WhatsApp with the same instructions and the same board data.
+          </p>
+          <p>
+            Turn the channel on under Agents → WhatsApp in the dashboard, then connect your number
+            from the Assistant page.
+          </p>
+        </IntegrationCard>
+
+        <IntegrationCard icon={KeyRound} title="Single sign-on" subtitle="Okta developer account" status="setup">
+          <p>Sign in with your own Okta tenant instead of a password.</p>
+          <ol className="space-y-1">
+            <li>1. Create a free Okta developer account and an app integration of type OIDC.</li>
+            <li>2. Set the redirect URI to this app's domain, then copy the issuer, client id and client secret.</li>
+            <li>3. In the dashboard open Settings → Authentication → SSO, choose custom Okta and paste the three values.</li>
+          </ol>
+        </IntegrationCard>
+
+        <IntegrationCard icon={Github} title="GitHub CI/CD" subtitle="Backup and pull-request rules" status="setup">
+          <p>
+            The app's code is versioned to a GitHub repository through the Base44 GitHub
+            integration, so every change is a reviewable commit.
+          </p>
+          <ol className="space-y-1">
+            <li>1. Connect the repository from the dashboard's GitHub settings.</li>
+            <li>2. Protect the main branch with a ruleset that requires a pull request and one approval.</li>
+            <li>3. Work on a branch, open a pull request, let a reviewer merge — that is the CI/CD gate.</li>
+          </ol>
+        </IntegrationCard>
+
+        <IntegrationCard
+          icon={Globe2}
+          title="Outside data source"
+          subtitle="Live FX rates"
+          status={fx.data?.ok ? "connected" : "setup"}
+        >
+          <p>
+            {fx.loading
+              ? "Calling the rates API…"
+              : fx.data?.ok
+                ? `USD reference rates for ${fx.data.date} from ${fx.data.source}.`
+                : (fx.data?.message ?? "Rates unavailable right now.")}
+          </p>
+          <div className="space-y-1">
+            {(fx.data?.rates ?? []).map((rate) => (
+              <div key={rate.code} className="flex items-baseline justify-between">
+                <span>USD → {rate.code}</span>
+                <span className="font-mono text-[11px] text-foreground/80">{rate.rate}</span>
+              </div>
+            ))}
+          </div>
+          <p>Fetched on every dashboard load — a live third-party call, not a stored snapshot.</p>
+        </IntegrationCard>
+      </div>
+    </AppShell>
+  );
+}
