@@ -23,7 +23,7 @@ function Boards() {
   }));
 
   return (
-    <AppShell status={data?.configured ? "Live data" : "Setup needed"}>
+    <AppShell status={boards.length > 0 ? "Live data" : "Setup needed"}>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Connected</p>

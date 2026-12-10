@@ -29,17 +29,19 @@ export default function SetupNotice({ onSynced }) {
         </span>
         <div className="max-w-2xl">
           <h2 className="font-display text-[26px] leading-tight tracking-tight">
-            One key and your boards appear here
+            One token and your boards appear here
           </h2>
           <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
-            MondayPilot reads your projects and tasks through the Monday API. Add your personal API
-            token as the secret named{" "}
-            <span className="font-mono text-foreground/80">MONDAY_API_TOKEN</span> in the app's Secrets
-            page, then run a sync.
+            MondayPilot needs your <span className="text-foreground/90">personal API token</span> —
+            the one tied to your Monday user, not the client secret of a developer app. The client
+            secret only works with a full sign-in flow; the personal token reads your boards
+            directly.
           </p>
           <ol className="mt-4 space-y-1.5 text-[12px] text-muted-foreground">
-            <li>1. In Monday, open your avatar menu → Developers → My access tokens.</li>
-            <li>2. Copy the token and save it in Secrets as MONDAY_API_TOKEN.</li>
+            <li>
+              1. In Monday, click your avatar → Developers → <span className="text-foreground/80">My access tokens</span>.
+            </li>
+            <li>2. Copy the token it shows and save it in Secrets as MONDAY_API_TOKEN.</li>
             <li>3. Come back and press Sync boards.</li>
           </ol>
           <div className="mt-5 flex items-center gap-3">

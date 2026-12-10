@@ -39,7 +39,9 @@ export function isMondayConfigured() {
 }
 
 async function mondayRequest(query) {
-  const token = secrets.get("MONDAY_API_TOKEN");
+  const token = String(secrets.get("MONDAY_API_TOKEN") ?? "")
+    .replace(/^Bearer\s+/i, "")
+    .trim();
   if (!token) {
     throw Object.assign(new Error("Monday API token is not configured yet."), { status: 400 });
   }

@@ -39,7 +39,7 @@ function Integrations() {
           <p>
             {monday?.mondayConfigured
               ? `${monday.boardCount} boards mirrored · synced ${relativeTime(monday.lastSync?.created_date)}`
-              : "Add your Monday API token as MONDAY_API_TOKEN in the app's Secrets page."}
+              : "Add your personal Monday API token (avatar → Developers → My access tokens) as MONDAY_API_TOKEN in the app's Secrets page."}
           </p>
           <p>
             Read through Monday's GraphQL API, then written into the app's own board and item
