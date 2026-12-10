@@ -64,14 +64,15 @@ function Integrations() {
           icon={MessageCircle}
           title="WhatsApp"
           subtitle="Mobile channel"
-          status="setup"
+          status="ready"
         >
           <p>
-            The agent speaks on WhatsApp with the same instructions and the same board data.
+            The agent speaks on WhatsApp with the same instructions and the same board data, so a
+            question from your phone gets the same answer as one asked here.
           </p>
           <p>
-            Turn the channel on under Agents → WhatsApp in the dashboard, then connect your number
-            from the Assistant page.
+            Connect your number with the button on the Assistant page — the link signs you in and
+            opens a chat with the analyst. No extra credentials needed.
           </p>
         </IntegrationCard>
 
