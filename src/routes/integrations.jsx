@@ -108,8 +108,8 @@ function Integrations() {
           </p>
           <ol className="space-y-1">
             <li>
-              1. In the editor's three-dot More actions menu open GitHub, install the app on your
-              repository and pick it — its default branch must be main.
+              1. In Workspace settings open Git, install the GitHub App on your repository and pick
+              it — its default branch must be main.
             </li>
             <li>2. Protect the main branch with a ruleset that requires a pull request and one approval.</li>
             <li>3. Work on a branch, open a pull request, let a reviewer merge — that is the CI/CD gate.</li>
