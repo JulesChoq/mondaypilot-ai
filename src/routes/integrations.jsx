@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Github, Globe2, KeyRound, MessageCircle, Sparkles, Table2 } from "lucide-react";
 import AppShell from "@/components/shell/AppShell";
 import IntegrationCard from "@/components/integrations/IntegrationCard";
-import OktaCallback from "@/components/integrations/OktaCallback";
+import SsoCallback from "@/components/integrations/SsoCallback";
 import SyncButton from "@/components/dashboard/SyncButton";
 import useAuthedData from "@/lib/useAuthedData";
 import { getFxRates, getIntegrationStatus } from "@/lib/server-fns";
@@ -26,7 +26,7 @@ function Integrations() {
         <h1 className="mt-2 font-display text-[36px] tracking-tight">Integrations</h1>
         <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-muted-foreground">
           Five connections make this app work: Monday for the data, an AI analyst, WhatsApp for
-          mobile, Okta for sign-in, and GitHub for the code itself.
+          mobile, Auth0 for sign-in, and GitHub for the code itself.
         </p>
       </div>
 
@@ -77,20 +77,27 @@ function Integrations() {
           </p>
         </IntegrationCard>
 
-        <IntegrationCard icon={KeyRound} title="Single sign-on" subtitle="Okta OIDC" status="setup">
+        <IntegrationCard icon={KeyRound} title="Single sign-on" subtitle="Auth0 OIDC" status="setup">
           <p>
-            Sign in through your own Okta tenant instead of a password. The app stays private either
+            Sign in through your own Auth0 tenant instead of a password. The app stays private either
             way: only invited people can open it.
           </p>
-          <OktaCallback />
+          <SsoCallback />
           <ol className="space-y-1">
-            <li>1. In Okta, create an OIDC web app and register the redirect URI above.</li>
-            <li>2. Copy that app's client ID and client secret.</li>
+            <li>1. In Auth0, create a Regular Web Application and add the callback URL above.</li>
+            <li>
+              2. From its Settings tab copy the client ID and client secret, and note your tenant
+              domain (for example your-tenant.us.auth0.com).
+            </li>
             <li>
               3. In this app's dashboard open Settings → Authentication, press Set Up beside SSO,
-              choose Okta, and paste the client ID, client secret and your Okta domain.
+              choose Advanced / Manual Configuration, and paste the client ID, client secret, scope
+              openid email profile and your discovery URL.
             </li>
-            <li>4. Keep the scope as openid email profile, then enable SSO.</li>
+            <li>
+              4. The discovery URL is https://your-tenant.auth0.com/.well-known/openid-configuration,
+              then enable SSO.
+            </li>
           </ol>
         </IntegrationCard>
 

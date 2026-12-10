@@ -5,7 +5,7 @@ const APP_ID = import.meta.env.VITE_BASE44_APP_ID;
 
 const CALLBACK = APP_ID ? `https://app.base44.com/api/apps/${APP_ID}/auth/sso/callback` : null;
 
-export default function OktaCallback() {
+export default function SsoCallback() {
   const [copied, setCopied] = useState(false);
 
   const copy = async () => {
@@ -21,7 +21,7 @@ export default function OktaCallback() {
   return (
     <div className="rounded-lg border border-border/70 bg-secondary/40 p-2.5">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[10px] uppercase tracking-[0.12em]">Sign-in redirect URI</span>
+        <span className="text-[10px] uppercase tracking-[0.12em]">Allowed callback URL</span>
         {CALLBACK ? (
           <button
             type="button"
