@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Github, Globe2, KeyRound, MessageCircle, Sparkles, Table2 } from "lucide-react";
 import AppShell from "@/components/shell/AppShell";
 import IntegrationCard from "@/components/integrations/IntegrationCard";
+import OktaCallback from "@/components/integrations/OktaCallback";
 import SyncButton from "@/components/dashboard/SyncButton";
 import useAuthedData from "@/lib/useAuthedData";
 import { getFxRates, getIntegrationStatus } from "@/lib/server-fns";
@@ -76,12 +77,20 @@ function Integrations() {
           </p>
         </IntegrationCard>
 
-        <IntegrationCard icon={KeyRound} title="Single sign-on" subtitle="Okta developer account" status="setup">
-          <p>Sign in with your own Okta tenant instead of a password.</p>
+        <IntegrationCard icon={KeyRound} title="Single sign-on" subtitle="Okta OIDC" status="setup">
+          <p>
+            Sign in through your own Okta tenant instead of a password. The app stays private either
+            way: only invited people can open it.
+          </p>
+          <OktaCallback />
           <ol className="space-y-1">
-            <li>1. Create a free Okta developer account and an app integration of type OIDC.</li>
-            <li>2. Set the redirect URI to this app's domain, then copy the issuer, client id and client secret.</li>
-            <li>3. In the dashboard open Settings → Authentication → SSO, choose custom Okta and paste the three values.</li>
+            <li>1. In Okta, create an OIDC web app and register the redirect URI above.</li>
+            <li>2. Copy that app's client ID and client secret.</li>
+            <li>
+              3. In this app's dashboard open Settings → Authentication, press Set Up beside SSO,
+              choose Okta, and paste the client ID, client secret and your Okta domain.
+            </li>
+            <li>4. Keep the scope as openid email profile, then enable SSO.</li>
           </ol>
         </IntegrationCard>
 
