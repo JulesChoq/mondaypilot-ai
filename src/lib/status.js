@@ -16,11 +16,28 @@ export const TONE_LABELS = {
 
 export function statusTone(label = "") {
   const value = String(label).toLowerCase();
-  if (/done|complete|closed|shipped|approved|live/.test(value)) return "done";
-  if (/stuck|block|hold|waiting|overdue|escalat/.test(value)) return "stuck";
-  if (/review|qa|verify|feedback|approval/.test(value)) return "review";
-  if (/not started|todo|to do|new|backlog|planned|idea|later/.test(value)) return "idle";
-  if (/working|progress|doing|active|started|ongoing/.test(value)) return "working";
+  if (
+    /done|complete|closed|shipped|approved|live|fait|termin|fini|livr|valid|clôtur|clos|hecho|completad|listo|fertig|erledigt/.test(
+      value,
+    )
+  )
+    return "done";
+  if (
+    /stuck|block|hold|waiting|overdue|escalat|bloqu|retard|en attente|suspend|atascad|en espera|pendiente de|blockiert|wartet/.test(
+      value,
+    )
+  )
+    return "stuck";
+  if (/review|qa|verify|feedback|approval|revue|relecture|vérific|revisión|revision|prüfung/.test(value))
+    return "review";
+  if (
+    /not started|todo|to do|new|backlog|planned|idea|later|pas commenc|non commenc|à faire|a faire|planifi|idée|por hacer|sin empezar|geplant|offen/.test(
+      value,
+    )
+  )
+    return "idle";
+  if (/working|progress|doing|active|started|ongoing|en cours|cours|traitement|démarr|en progres|en curso|in arbeit/.test(value))
+    return "working";
   return "idle";
 }
 
