@@ -3,6 +3,7 @@ import { ArrowLeft, ExternalLink } from "lucide-react";
 import AppShell from "@/components/shell/AppShell";
 import StatusBar from "@/components/dashboard/StatusBar";
 import ItemsTable from "@/components/dashboard/ItemsTable";
+import BoardHolidays from "@/components/boards/BoardHolidays";
 import useAuthedData from "@/lib/useAuthedData";
 import { getBoardDetail } from "@/lib/server-fns";
 import { breakdownSegments } from "@/lib/status";
@@ -93,6 +94,8 @@ function BoardDetail() {
               ))}
             </div>
           </div>
+
+          <BoardHolidays data={data?.holidays} />
 
           <div className="panel mt-4 p-5">
             <div className="flex items-center justify-between">
