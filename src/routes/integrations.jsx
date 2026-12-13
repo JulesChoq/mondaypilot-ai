@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Github, Globe2, KeyRound, MessageCircle, Sparkles, Table2 } from "lucide-react";
+import { CalendarDays, Github, KeyRound, MessageCircle, Sparkles, Table2 } from "lucide-react";
 import AppShell from "@/components/shell/AppShell";
 import IntegrationCard from "@/components/integrations/IntegrationCard";
 import SsoCallback from "@/components/integrations/SsoCallback";
 import SyncButton from "@/components/dashboard/SyncButton";
 import useAuthedData from "@/lib/useAuthedData";
-import { getFxRates, getIntegrationStatus } from "@/lib/server-fns";
+import { getHolidays, getIntegrationStatus } from "@/lib/server-fns";
 import { relativeTime } from "@/lib/format";
 
 export const Route = createFileRoute("/integrations")({
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/integrations")({
 
 function Integrations() {
   const status = useAuthedData(getIntegrationStatus);
-  const fx = useAuthedData(getFxRates);
+  const holidays = useAuthedData(getHolidays);
   const monday = status.data;
 
   return (
@@ -117,27 +117,30 @@ function Integrations() {
         </IntegrationCard>
 
         <IntegrationCard
-          icon={Globe2}
+          icon={CalendarDays}
           title="Outside data source"
-          subtitle="Live FX rates"
-          status={fx.data?.ok ? "connected" : "setup"}
+          subtitle="Public holidays"
+          status={holidays.data?.ok ? "connected" : "setup"}
         >
           <p>
-            {fx.loading
-              ? "Calling the rates API…"
-              : fx.data?.ok
-                ? `USD reference rates for ${fx.data.date} from ${fx.data.source}.`
-                : (fx.data?.message ?? "Rates unavailable right now.")}
+            {holidays.loading
+              ? "Calling the holiday API…"
+              : holidays.data?.ok
+                ? `${holidays.data.flaggedCount} ${holidays.data.flaggedCount === 1 ? "holiday clashes" : "holidays clash"} with ${holidays.data.projectCount} due ${holidays.data.projectCount === 1 ? "project" : "projects"} right now.`
+                : (holidays.data?.message ?? "Holiday calendar unavailable right now.")}
           </p>
           <div className="space-y-1">
-            {(fx.data?.rates ?? []).map((rate) => (
-              <div key={rate.code} className="flex items-baseline justify-between">
-                <span>USD → {rate.code}</span>
-                <span className="font-mono text-[11px] text-foreground/80">{rate.rate}</span>
+            {(holidays.data?.countries ?? []).map((country) => (
+              <div key={country.code} className="flex items-baseline justify-between">
+                <span>{country.name}</span>
+                <span className="font-mono text-[11px] text-foreground/80">{country.code}</span>
               </div>
             ))}
           </div>
-          <p>Fetched on every dashboard load — a live third-party call, not a stored snapshot.</p>
+          <p>
+            Public holidays from date.nager.at, matched against every item's due date on each
+            dashboard load — a live third-party call, not a stored snapshot.
+          </p>
         </IntegrationCard>
       </div>
     </AppShell>

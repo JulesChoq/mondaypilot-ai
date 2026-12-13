@@ -3,7 +3,7 @@ import AppShell from "@/components/shell/AppShell";
 import StatCard from "@/components/dashboard/StatCard";
 import BoardCard from "@/components/dashboard/BoardCard";
 import RecentItems from "@/components/dashboard/RecentItems";
-import FxPanel from "@/components/dashboard/FxPanel";
+import HolidaysPanel from "@/components/dashboard/HolidaysPanel";
 import AssistantTeaser from "@/components/dashboard/AssistantTeaser";
 import SyncButton from "@/components/dashboard/SyncButton";
 import SetupNotice from "@/components/dashboard/SetupNotice";
@@ -116,7 +116,7 @@ function Dashboard() {
             </section>
 
             <aside className="space-y-3 lg:col-span-4">
-              <FxPanel />
+              <HolidaysPanel />
               <AssistantTeaser />
             </aside>
           </div>
