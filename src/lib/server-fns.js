@@ -3,9 +3,53 @@ import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
 import { isMondayConfigured, syncMondayBoards } from "@/lib/monday.server";
 import { loadHolidayOverlap } from "@/lib/holidays.server";
-import { totalsByTone } from "@/lib/status";
+import { statusTone, totalsByTone } from "@/lib/status";
 
 const pageItems = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
+
+const isDay = (value) => /^\d{4}-\d{2}-\d{2}$/.test(String(value ?? "").slice(0, 10));
+
+function boardHealth(items = []) {
+  const today = new Date().toISOString().slice(0, 10);
+  const weekAhead = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+
+  const counts = { done: 0, working: 0, review: 0, stuck: 0, idle: 0 };
+  let overdue = 0;
+  let dueSoon = 0;
+  let unassigned = 0;
+
+  for (const item of items) {
+    const tone = statusTone(item.status_label || "");
+    counts[tone] += 1;
+
+    const due = String(item.due_date ?? "").slice(0, 10);
+    if (tone !== "done" && isDay(due)) {
+      if (due < today) overdue += 1;
+      else if (due <= weekAhead) dueSoon += 1;
+    }
+
+    if (!String(item.owner_name ?? "").trim()) unassigned += 1;
+  }
+
+  const total = items.length;
+  if (total === 0) {
+    return { total: 0, score: 0, label: "No items", completion: 0, ...counts, overdue, dueSoon, unassigned };
+  }
+
+  const risk = (counts.stuck + overdue * 1.25 + dueSoon * 0.5 + unassigned * 0.4) / total;
+  const score = Math.round(Math.max(0, Math.min(100, 100 - risk * 100)));
+
+  return {
+    total,
+    score,
+    label: score >= 85 ? "Healthy" : score >= 65 ? "Watch" : "At risk",
+    completion: Math.round((counts.done / total) * 100),
+    ...counts,
+    overdue,
+    dueSoon,
+    unassigned,
+  };
+}
 
 export const getDashboard = createServerFn({ method: "GET" })
   .middleware([requireUser])
@@ -45,7 +89,12 @@ export const getBoardDetail = createServerFn({ method: "GET" })
       ),
     );
 
-    return { board, items, holidays: await loadHolidayOverlap(items, { upcoming: 4 }) };
+    return {
+      board,
+      items,
+      health: boardHealth(items),
+      holidays: await loadHolidayOverlap(items, { upcoming: 4 }),
+    };
   });
 
 export const syncMondayNow = createServerFn({ method: "POST" })

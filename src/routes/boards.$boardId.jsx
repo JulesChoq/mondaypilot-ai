@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import AppShell from "@/components/shell/AppShell";
-import StatusBar from "@/components/dashboard/StatusBar";
 import ItemsTable from "@/components/dashboard/ItemsTable";
+import BoardHealth from "@/components/boards/BoardHealth";
 import BoardHolidays from "@/components/boards/BoardHolidays";
 import useAuthedData from "@/lib/useAuthedData";
 import { getBoardDetail } from "@/lib/server-fns";
@@ -76,24 +76,7 @@ function BoardDetail() {
             ) : null}
           </div>
 
-          <div className="panel mt-6 p-5">
-            <StatusBar segments={segments} height={8} />
-            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
-              {segments.map((segment) => (
-                <span
-                  key={segment.label}
-                  className="flex items-center gap-1.5 text-[11px] text-muted-foreground"
-                >
-                  <span
-                    className="h-1.5 w-1.5 rounded-full"
-                    style={{ background: segment.color }}
-                  />
-                  {segment.label}
-                  <span className="text-foreground/70">{segment.count}</span>
-                </span>
-              ))}
-            </div>
-          </div>
+          <BoardHealth segments={segments} health={data?.health} />
 
           <BoardHolidays data={data?.holidays} />
 
