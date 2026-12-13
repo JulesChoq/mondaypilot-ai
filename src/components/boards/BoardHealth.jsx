@@ -1,10 +1,5 @@
 import StatusBar from "@/components/dashboard/StatusBar";
-
-const HEALTH_COLORS = {
-  Healthy: "#00c875",
-  Watch: "#fdab3d",
-  "At risk": "#e2445c",
-};
+import { SCORE_COLORS as HEALTH_COLORS } from "@/lib/status";
 
 export default function BoardHealth({ segments, health }) {
   if (!health) return null;

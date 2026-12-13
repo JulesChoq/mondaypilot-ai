@@ -8,7 +8,7 @@ import SyncButton from "@/components/dashboard/SyncButton";
 import SetupNotice from "@/components/dashboard/SetupNotice";
 import useAuthedData from "@/lib/useAuthedData";
 import { getDashboard } from "@/lib/server-fns";
-import { breakdownSegments } from "@/lib/status";
+import { SCORE_COLORS, breakdownSegments } from "@/lib/status";
 
 export const Route = createFileRoute("/")({
   ssr: false,
@@ -31,6 +31,8 @@ function Dashboard() {
     name: board.name,
     workspace: board.workspace || "Workspace",
     itemCount: board.item_count ?? 0,
+    score: board.health?.score ?? 0,
+    healthLabel: board.health?.label ?? "",
     statuses: breakdownSegments(board.status_breakdown),
   }));
   const kpis = data?.kpis;
@@ -73,10 +75,11 @@ function Dashboard() {
         <>
           <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
             <StatCard
-              label="Items tracked"
-              value={kpis?.items ?? 0}
-              hint={`Across ${boards.length} connected boards`}
-              accent="#c7f464"
+              label="Project score"
+              value={kpis?.score ?? 0}
+              trend={kpis?.scoreLabel}
+              hint={`${kpis?.items ?? 0} items across ${boards.length} connected boards`}
+              accent={SCORE_COLORS[kpis?.scoreLabel] ?? "#c7f464"}
             />
             <StatCard
               label="In progress"

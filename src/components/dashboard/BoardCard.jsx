@@ -1,9 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import StatusBar from "./StatusBar";
+import { SCORE_COLORS } from "@/lib/status";
 
 export default function BoardCard({ board }) {
   const total = board.statuses.reduce((sum, s) => sum + s.count, 0);
+  const scoreColor = SCORE_COLORS[board.healthLabel] ?? "#8b93a1";
   return (
     <Link
       to="/boards/$boardId"
@@ -21,8 +23,18 @@ export default function BoardCard({ board }) {
       </div>
 
       <div className="mt-5 flex items-end justify-between">
-        <span className="font-display text-[30px] leading-none">{board.itemCount}</span>
-        <span className="text-[11px] text-muted-foreground">items</span>
+        <div className="flex items-baseline gap-2">
+          <span className="font-display text-[30px] leading-none" style={{ color: scoreColor }}>
+            {board.score}
+          </span>
+          <span
+            className="text-[10px] uppercase tracking-[0.12em]"
+            style={{ color: scoreColor }}
+          >
+            {board.healthLabel || "no items"}
+          </span>
+        </div>
+        <span className="text-[11px] text-muted-foreground">{board.itemCount} items</span>
       </div>
 
       <div className="mt-4">

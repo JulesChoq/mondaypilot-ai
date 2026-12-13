@@ -6,6 +6,12 @@ export const TONE_COLORS = {
   idle: "#8b93a1",
 };
 
+export const SCORE_COLORS = {
+  Healthy: "#00c875",
+  Watch: "#fdab3d",
+  "At risk": "#e2445c",
+};
+
 export const TONE_LABELS = {
   done: "Done",
   working: "In progress",

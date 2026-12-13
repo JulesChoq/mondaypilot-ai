@@ -9,6 +9,8 @@ const pageItems = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
 
 const isDay = (value) => /^\d{4}-\d{2}-\d{2}$/.test(String(value ?? "").slice(0, 10));
 
+const healthLabel = (score) => (score >= 85 ? "Healthy" : score >= 65 ? "Watch" : "At risk");
+
 function boardHealth(items = []) {
   const today = new Date().toISOString().slice(0, 10);
   const weekAhead = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
@@ -42,7 +44,7 @@ function boardHealth(items = []) {
   return {
     total,
     score,
-    label: score >= 85 ? "Healthy" : score >= 65 ? "Watch" : "At risk",
+    label: healthLabel(score),
     completion: Math.round((counts.done / total) * 100),
     ...counts,
     overdue,
@@ -55,19 +57,36 @@ export const getDashboard = createServerFn({ method: "GET" })
   .middleware([requireUser])
   .handler(async ({ context }) => {
     const base44 = context.getBase44();
-    const [boardPage, itemPage, syncPage] = await Promise.all([
+    const [boardPage, itemPage, syncPage, healthPage] = await Promise.all([
       base44.entities.Board.filter({}, { sort: "-item_count", limit: 40 }),
       base44.entities.MondayItem.filter({}, { sort: "-monday_updated_at", limit: 8 }),
       base44.entities.SyncLog.filter({}, { sort: "-created_date", limit: 1 }),
+      base44.entities.MondayItem.filter({}, { sort: "due_date", limit: 500 }),
     ]);
 
-    const boards = pageItems(boardPage);
+    const itemsByBoard = new Map();
+    for (const item of pageItems(healthPage)) {
+      const list = itemsByBoard.get(item.board_id) ?? [];
+      list.push(item);
+      itemsByBoard.set(item.board_id, list);
+    }
+
+    const boards = pageItems(boardPage).map((board) => ({
+      ...board,
+      health: boardHealth(itemsByBoard.get(board.monday_board_id) ?? []),
+    }));
+
+    const scored = boards.filter((board) => board.health.total > 0);
+    const score = scored.length
+      ? Math.round(scored.reduce((sum, board) => sum + board.health.score, 0) / scored.length)
+      : 0;
+
     return {
       configured: isMondayConfigured(),
       boards,
       recentItems: pageItems(itemPage),
       lastSync: pageItems(syncPage)[0] ?? null,
-      kpis: totalsByTone(boards),
+      kpis: { ...totalsByTone(boards), score, scoreLabel: healthLabel(score) },
     };
   });
 
