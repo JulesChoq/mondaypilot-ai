@@ -41,8 +41,42 @@ export function statusTone(label = "") {
   return "idle";
 }
 
+const ENGLISH_STATUS = {
+  "pas commencé": "Not started",
+  "pas commence": "Not started",
+  "non commencé": "Not started",
+  "non commence": "Not started",
+  "à faire": "To do",
+  "a faire": "To do",
+  "en cours": "In progress",
+  "en traitement": "In progress",
+  "bloqué": "Blocked",
+  "bloque": "Blocked",
+  "en attente": "Waiting",
+  "en revue": "In review",
+  "en cours de revue": "In review",
+  "à valider": "To review",
+  "fait": "Done",
+  "terminé": "Done",
+  "termine": "Done",
+  "clôturé": "Closed",
+  "annulé": "Cancelled",
+};
+
+export function englishStatus(label = "") {
+  const raw = String(label ?? "").trim();
+  if (!raw) return raw;
+  return ENGLISH_STATUS[raw.toLowerCase()] ?? raw;
+}
+
 export function breakdownSegments(breakdown = {}) {
-  return Object.entries(breakdown)
+  const merged = {};
+  for (const [label, count] of Object.entries(breakdown)) {
+    const name = englishStatus(label);
+    merged[name] = (merged[name] ?? 0) + (Number(count) || 0);
+  }
+
+  return Object.entries(merged)
     .filter(([, count]) => Number(count) > 0)
     .map(([label, count]) => ({
       label,

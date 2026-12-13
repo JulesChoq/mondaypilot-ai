@@ -1,4 +1,4 @@
-import { statusTone } from "@/lib/status";
+import { englishStatus, statusTone } from "@/lib/status";
 
 const TONE = {
   done: "#00c875",
@@ -42,7 +42,7 @@ export default function ItemsTable({ items, boardHeader = "Board" }) {
                     className="h-1.5 w-1.5 rounded-full"
                     style={{ background: TONE[item.tone] ?? TONE[statusTone(item.status)] }}
                   />
-                  {item.status}
+                  {englishStatus(item.status)}
                 </span>
               </td>
               <td className="py-3.5 pr-4">

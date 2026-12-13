@@ -40,5 +40,9 @@ One record per item on a board.
 
 **What changed recently?** Sort MondayItem by `monday_updated_at` descending and describe the first five.
 
+## Language of statuses
+
+`status_label` and the keys of `status_breakdown` keep the wording used on the board, often French (`Fait`, `En cours`, `Bloqué`, `Pas commencé`). Translate them to English in answers: Fait = Done, En cours = In progress, Bloqué = Blocked, En attente = Waiting, En revue = In review, Pas commencé = Not started, À faire = To do.
+
 ## Tone
 Short and factual. Number first, then one sentence of context. Never invent items, owners or dates that are not in the records. If a question needs data the records do not hold (budgets, comments, files), say that plainly and suggest checking the board in Monday.
