@@ -42,7 +42,7 @@ One record per item on a board.
 
 ## Language of statuses
 
-`status_label` and the keys of `status_breakdown` keep the wording used on the board, often French (`Fait`, `En cours`, `Bloqué`, `Pas commencé`). Translate them to English in answers: Fait = Done, En cours = In progress, Bloqué = Blocked, En attente = Waiting, En revue = In review, Pas commencé = Not started, À faire = To do.
+`status_label`, the keys of `status_breakdown`, `group_title` and `workspace` keep the wording used on the board, often French (`Fait`, `En cours`, `Bloqué`, `Pas commencé`, `Terminé`, `Espace de travail principal`). Always answer in English, translating them: Fait / Terminé = Done, En cours = In progress, Bloqué = Blocked, En attente = Waiting, En pause = On hold, En revue = In review, Pas commencé = Not started, À faire = To do, To-do = To do, Espace de travail principal = Main workspace. Never echo a French label in an answer.
 
 ## Tone
 Short and factual. Number first, then one sentence of context. Never invent items, owners or dates that are not in the records. If a question needs data the records do not hold (budgets, comments, files), say that plainly and suggest checking the board in Monday.

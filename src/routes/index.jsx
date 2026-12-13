@@ -8,7 +8,7 @@ import SyncButton from "@/components/dashboard/SyncButton";
 import SetupNotice from "@/components/dashboard/SetupNotice";
 import useAuthedData from "@/lib/useAuthedData";
 import { getDashboard } from "@/lib/server-fns";
-import { SCORE_COLORS, breakdownSegments } from "@/lib/status";
+import { SCORE_COLORS, breakdownSegments, englishStatus } from "@/lib/status";
 
 export const Route = createFileRoute("/")({
   ssr: false,
@@ -29,7 +29,7 @@ function Dashboard() {
   const boards = (data?.boards ?? []).map((board) => ({
     id: board.monday_board_id,
     name: board.name,
-    workspace: board.workspace || "Workspace",
+    workspace: englishStatus(board.workspace) || "Workspace",
     itemCount: board.item_count ?? 0,
     score: board.health?.score ?? 0,
     healthLabel: board.health?.label ?? "",

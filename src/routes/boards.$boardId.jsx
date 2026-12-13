@@ -6,7 +6,7 @@ import BoardHealth from "@/components/boards/BoardHealth";
 import BoardHolidays from "@/components/boards/BoardHolidays";
 import useAuthedData from "@/lib/useAuthedData";
 import { getBoardDetail } from "@/lib/server-fns";
-import { breakdownSegments } from "@/lib/status";
+import { breakdownSegments, englishStatus } from "@/lib/status";
 import { initials, shortDate } from "@/lib/format";
 
 export const Route = createFileRoute("/boards/$boardId")({
@@ -26,8 +26,8 @@ function BoardDetail() {
   const rows = (data?.items ?? []).map((item) => ({
     id: item.id,
     name: item.name,
-    board: item.group_title || "—",
-    status: item.status_label || "No status",
+    board: englishStatus(item.group_title) || "—",
+    status: englishStatus(item.status_label) || "No status",
     tone: undefined,
     statusLabel: item.status_label,
     owner: initials(item.owner_name),
@@ -36,7 +36,7 @@ function BoardDetail() {
   }));
 
   return (
-    <AppShell status={board ? board.workspace || "Board" : undefined}>
+    <AppShell status={board ? englishStatus(board.workspace) || "Board" : undefined}>
       <Link
         to="/boards"
         className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground transition-colors hover:text-foreground"
@@ -60,7 +60,7 @@ function BoardDetail() {
             <div>
               <h1 className="font-display text-[34px] leading-tight tracking-tight">{board.name}</h1>
               <p className="mt-1.5 text-[12px] text-muted-foreground">
-                {board.workspace || "Workspace"} · {board.item_count ?? 0} items
+                {englishStatus(board.workspace) || "Workspace"} · {board.item_count ?? 0} items
               </p>
             </div>
             {board.monday_url ? (

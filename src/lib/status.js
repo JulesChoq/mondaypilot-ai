@@ -52,21 +52,45 @@ const ENGLISH_STATUS = {
   "pas commence": "Not started",
   "non commencé": "Not started",
   "non commence": "Not started",
+  "à démarrer": "Not started",
+  "a demarrer": "Not started",
   "à faire": "To do",
   "a faire": "To do",
+  "to-do": "To do",
   "en cours": "In progress",
+  "en cours de traitement": "In progress",
   "en traitement": "In progress",
+  "en cours de réalisation": "In progress",
   "bloqué": "Blocked",
   "bloque": "Blocked",
   "en attente": "Waiting",
+  "en pause": "On hold",
   "en revue": "In review",
   "en cours de revue": "In review",
+  "en relecture": "In review",
   "à valider": "To review",
+  "a valider": "To review",
+  "en test": "In testing",
+  "en validation": "In review",
+  "validé": "Approved",
+  "valide": "Approved",
   "fait": "Done",
   "terminé": "Done",
   "termine": "Done",
+  "terminée": "Done",
+  "terminer": "Done",
+  "livré": "Delivered",
+  "livre": "Delivered",
   "clôturé": "Closed",
+  "cloture": "Closed",
   "annulé": "Cancelled",
+  "annule": "Cancelled",
+  "abandonné": "Dropped",
+  "espace de travail principal": "Main workspace",
+  "espace de travail": "Workspace",
+  "tâches": "Tasks",
+  "taches": "Tasks",
+  "groupe": "Group",
 };
 
 export function englishStatus(label = "") {
@@ -74,6 +98,8 @@ export function englishStatus(label = "") {
   if (!raw) return raw;
   return ENGLISH_STATUS[raw.toLowerCase()] ?? raw;
 }
+
+export const englishLabel = englishStatus;
 
 export function breakdownSegments(breakdown = {}) {
   const merged = {};
