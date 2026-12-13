@@ -15,9 +15,6 @@ export default function BoardCard({ board }) {
       <div className="flex items-start justify-between gap-3">
         <div>
           <h3 className="text-[15px] font-medium leading-tight tracking-tight">{board.name}</h3>
-          <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-            {board.workspace}
-          </p>
         </div>
         <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground transition-all duration-300 group-hover:-translate-y-0.5 group-hover:text-primary" />
       </div>

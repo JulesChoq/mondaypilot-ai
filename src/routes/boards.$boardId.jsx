@@ -36,7 +36,7 @@ function BoardDetail() {
   }));
 
   return (
-    <AppShell status={board ? englishStatus(board.workspace) || "Board" : undefined}>
+    <AppShell status={board ? board.name : undefined}>
       <Link
         to="/boards"
         className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground transition-colors hover:text-foreground"
@@ -60,7 +60,7 @@ function BoardDetail() {
             <div>
               <h1 className="font-display text-[34px] leading-tight tracking-tight">{board.name}</h1>
               <p className="mt-1.5 text-[12px] text-muted-foreground">
-                {englishStatus(board.workspace) || "Workspace"} · {board.item_count ?? 0} items
+                {board.item_count ?? 0} items
               </p>
             </div>
             {board.monday_url ? (
