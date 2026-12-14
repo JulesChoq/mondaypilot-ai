@@ -21,6 +21,7 @@ function Boards() {
     score: board.health?.score ?? 0,
     healthLabel: board.health?.label ?? "",
     statuses: breakdownSegments(board.status_breakdown),
+    conflicts: board.conflicts ?? [],
   }));
 
   return (

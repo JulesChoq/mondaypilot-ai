@@ -1,13 +1,14 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, CalendarDays } from "lucide-react";
+import { ArrowUpRight, Flag } from "lucide-react";
 import StatusBar from "./StatusBar";
 import { SCORE_COLORS } from "@/lib/status";
 import { shortDate } from "@/lib/format";
 
 export default function BoardCard({ board }) {
   const total = board.statuses.reduce((sum, s) => sum + s.count, 0);
-  const holidays = board.holidays ?? [];
   const scoreColor = SCORE_COLORS[board.healthLabel] ?? "#8b93a1";
+  const conflicts = board.conflicts ?? [];
+
   return (
     <Link
       to="/boards/$boardId"
@@ -50,29 +51,35 @@ export default function BoardCard({ board }) {
         ))}
       </div>
 
-      {holidays.length > 0 ? (
-        <div className="mt-4 space-y-1.5 border-t border-border/50 pt-3">
-          {holidays.slice(0, 2).map((holiday) => (
-            <div key={holiday.date} className="flex items-center gap-1.5 text-[11px]">
-              <CalendarDays className="h-3 w-3 shrink-0 text-primary" strokeWidth={1.8} />
-              <span className="truncate text-foreground/80">{holiday.name}</span>
-              <span className="shrink-0 font-mono text-[10px] text-muted-foreground">
-                {shortDate(holiday.date)}
-              </span>
-              <span className="ml-auto shrink-0 text-[10px] text-muted-foreground">
-                {holiday.count} {holiday.count === 1 ? "task" : "tasks"}
-              </span>
-            </div>
-          ))}
-          {holidays.length > 2 ? (
-            <p className="text-[10px] text-muted-foreground">
-              +{holidays.length - 2} more holiday clash{holidays.length - 2 === 1 ? "" : "es"}
-            </p>
-          ) : null}
+      {total === 0 ? <p className="mt-4 text-xs text-muted-foreground">No items yet</p> : null}
+
+      {conflicts.length > 0 ? (
+        <div className="mt-4 rounded-xl border border-primary/25 bg-primary/6 p-3">
+          <div className="flex items-center gap-1.5">
+            <Flag className="h-3 w-3 text-primary" strokeWidth={2} />
+            <span className="text-[10px] uppercase tracking-[0.12em] text-primary">
+              Holiday conflicts to resolve
+            </span>
+            <span className="ml-auto font-mono text-[10px] text-primary/80">{conflicts.length}</span>
+          </div>
+
+          <ul className="mt-2 space-y-1.5">
+            {conflicts.slice(0, 3).map((conflict) => (
+              <li key={conflict.id} className="flex items-baseline justify-between gap-2">
+                <span className="truncate text-[11px] text-foreground/85">{conflict.name}</span>
+                <span className="shrink-0 text-[10px] text-muted-foreground">
+                  {conflict.holiday} · {shortDate(conflict.due)}
+                </span>
+              </li>
+            ))}
+            {conflicts.length > 3 ? (
+              <li className="text-[10px] text-muted-foreground">
+                +{conflicts.length - 3} more
+              </li>
+            ) : null}
+          </ul>
         </div>
       ) : null}
-
-      {total === 0 ? <p className="mt-4 text-xs text-muted-foreground">No items yet</p> : null}
     </Link>
   );
 }

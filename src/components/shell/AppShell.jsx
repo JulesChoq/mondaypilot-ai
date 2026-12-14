@@ -1,10 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { LayoutDashboard, Table2, CalendarDays, Sparkles, Plug, Activity } from "lucide-react";
+import { LayoutDashboard, Table2, Sparkles, Plug, Activity } from "lucide-react";
 
 const NAV = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
   { to: "/boards", label: "Boards", icon: Table2 },
-  { to: "/calendar", label: "Calendar", icon: CalendarDays },
   { to: "/assistant", label: "Assistant", icon: Sparkles },
   { to: "/integrations", label: "Integrations", icon: Plug },
 ];

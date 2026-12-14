@@ -53,29 +53,30 @@ function boardHealth(items = []) {
   };
 }
 
-function boardHolidayClashes(items = [], calendar) {
+function boardHolidayConflicts(items = [], calendar) {
   if (!calendar?.ok) return [];
 
-  const clashes = new Map();
-  for (const item of items) {
-    const due = String(item.due_date ?? "").slice(0, 10);
-    if (!isDay(due) || due < calendar.today) continue;
-    if (statusTone(item.status_label || "") === "done") continue;
-
-    const holiday = calendar.byDate[due];
-    if (!holiday) continue;
-
-    const entry = clashes.get(due) ?? {
-      date: due,
-      name: holiday.name,
-      countries: holiday.countries,
-      count: 0,
-    };
-    entry.count += 1;
-    clashes.set(due, entry);
-  }
-
-  return [...clashes.values()].sort((a, b) => a.date.localeCompare(b.date));
+  return items
+    .filter((item) => {
+      const due = String(item.due_date ?? "").slice(0, 10);
+      return (
+        isDay(due) &&
+        due >= calendar.today &&
+        statusTone(item.status_label || "") !== "done" &&
+        Boolean(calendar.byDate?.[due])
+      );
+    })
+    .sort((a, b) => String(a.due_date).localeCompare(String(b.due_date)))
+    .map((item) => {
+      const due = String(item.due_date).slice(0, 10);
+      return {
+        id: item.id,
+        name: item.name,
+        status: item.status_label || "",
+        due,
+        holiday: calendar.byDate[due].name,
+      };
+    });
 }
 
 export const getDashboard = createServerFn({ method: "GET" })
@@ -102,35 +103,9 @@ export const getDashboard = createServerFn({ method: "GET" })
       return {
         ...board,
         health: boardHealth(items),
-        holidays: boardHolidayClashes(items, calendar),
+        conflicts: boardHolidayConflicts(items, calendar),
       };
     });
-
-    const holidayItems = pageItems(healthPage)
-      .filter((item) => {
-        const due = String(item.due_date ?? "").slice(0, 10);
-        return (
-          isDay(due) &&
-          due >= calendar.today &&
-          statusTone(item.status_label || "") !== "done" &&
-          Boolean(calendar.byDate?.[due])
-        );
-      })
-      .sort((a, b) => String(a.due_date).localeCompare(String(b.due_date)))
-      .slice(0, 12)
-      .map((item) => {
-        const due = String(item.due_date).slice(0, 10);
-        return {
-          id: item.id,
-          name: item.name,
-          board_name: item.board_name || "",
-          status: item.status_label || "",
-          owner: item.owner_name || "",
-          due,
-          holiday_name: calendar.byDate[due].name,
-          holiday_countries: calendar.byDate[due].countries,
-        };
-      });
 
     const scored = boards.filter((board) => board.health.total > 0);
     const score = scored.length
@@ -140,7 +115,6 @@ export const getDashboard = createServerFn({ method: "GET" })
     return {
       configured: isMondayConfigured(),
       boards,
-      holidayItems,
       recentItems: pageItems(itemPage),
       lastSync: pageItems(syncPage)[0] ?? null,
       kpis: { ...totalsByTone(boards), score, scoreLabel: healthLabel(score) },
@@ -194,34 +168,6 @@ export const syncMondayNow = createServerFn({ method: "POST" })
       });
       return { status: "error", message: error?.message ?? "Sync failed" };
     }
-  });
-
-export const getCalendarData = createServerFn({ method: "GET" })
-  .middleware([requireUser])
-  .handler(async ({ context }) => {
-    const base44 = context.getBase44();
-    const [itemPage, calendar] = await Promise.all([
-      base44.entities.MondayItem.filter({}, { sort: "due_date", limit: 500 }),
-      loadHolidayCalendar({ includePast: true }),
-    ]);
-
-    const items = pageItems(itemPage)
-      .map((item) => ({
-        id: item.id,
-        name: item.name,
-        board: item.board_name || "",
-        status: item.status_label || "",
-        owner: item.owner_name || "",
-        due: String(item.due_date ?? "").slice(0, 10),
-      }))
-      .filter((item) => isDay(item.due));
-
-    return {
-      today: new Date().toISOString().slice(0, 10),
-      items,
-      holidays: calendar.byDate ?? {},
-      holidayOk: Boolean(calendar.ok),
-    };
   });
 
 export const getHolidays = createServerFn({ method: "GET" })
