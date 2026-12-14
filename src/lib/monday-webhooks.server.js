@@ -7,6 +7,8 @@ const WEBHOOK_PATH = "/api/public-routes/monday-sync";
 // Monday does not sign its payloads, so the URL carries a shared key. It is read from the
 // secret store, never from the source, so the endpoint cannot be driven by guesswork.
 const webhookKey = () => String(secrets.get("MONDAY_WEBHOOK_KEY") ?? "").trim();
+// Monday signs board-webhook requests with the monday app's Signing Secret (HS256 JWT in Authorization).
+const signingSecret = () => String(secrets.get("MONDAY_SIGNING_SECRET") ?? "").trim();
 
 export const WEBHOOK_EVENTS = [
   "create_item",
@@ -36,6 +38,50 @@ const pageItems = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
 export function isWebhookKey(value) {
   const key = webhookKey();
   return key.length > 0 && String(value ?? "") === key;
+}
+
+const b64urlBytes = (value) => {
+  const padded = String(value).replace(/-/g, "+").replace(/_/g, "/");
+  const binary = atob(padded.padEnd(Math.ceil(padded.length / 4) * 4, "="));
+  return Uint8Array.from(binary, (char) => char.charCodeAt(0));
+};
+
+// Verifies the signature Monday puts in the Authorization header, never the payload.
+export async function verifyMondayJwt(authHeader) {
+  const secret = signingSecret();
+  if (!secret) return null;
+
+  const [header, payload, signature] = String(authHeader ?? "")
+    .replace(/^Bearer\s+/i, "")
+    .trim()
+    .split(".");
+  if (!header || !payload || !signature) return null;
+
+  try {
+    const { alg } = JSON.parse(new TextDecoder().decode(b64urlBytes(header)));
+    if (alg !== "HS256") return null;
+
+    const key = await crypto.subtle.importKey(
+      "raw",
+      new TextEncoder().encode(secret),
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["verify"],
+    );
+    const valid = await crypto.subtle.verify(
+      "HMAC",
+      key,
+      b64urlBytes(signature),
+      new TextEncoder().encode(`${header}.${payload}`),
+    );
+    if (!valid) return null;
+
+    const claims = JSON.parse(new TextDecoder().decode(b64urlBytes(payload)));
+    if (claims?.exp && Date.now() / 1000 > claims.exp) return null;
+    return claims;
+  } catch {
+    return null;
+  }
 }
 
 const webhookUrl = () => {
