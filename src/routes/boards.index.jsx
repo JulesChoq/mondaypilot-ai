@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import AppShell from "@/components/shell/AppShell";
 import BoardCard from "@/components/dashboard/BoardCard";
-import SyncButton from "@/components/dashboard/SyncButton";
+import LastSynced from "@/components/dashboard/LastSynced";
 import useAuthedData from "@/lib/useAuthedData";
 import { getDashboard } from "@/lib/server-fns";
 import { breakdownSegments } from "@/lib/status";
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/boards/")({
 });
 
 function Boards() {
-  const { data, loading, error, reload } = useAuthedData(getDashboard);
+  const { data, loading, error } = useAuthedData(getDashboard);
   const boards = (data?.boards ?? []).map((board) => ({
     id: board.monday_board_id,
     name: board.name,
@@ -34,7 +34,7 @@ function Boards() {
             Every board mirrored from Monday, with its status mix at a glance.
           </p>
         </div>
-        {data?.configured ? <SyncButton onSynced={reload} lastSync={data?.lastSync} /> : null}
+        {data?.configured ? <LastSynced lastSync={data?.lastSync} /> : null}
       </div>
 
       {error ? <p className="panel mt-8 p-5 text-[13px] text-muted-foreground">{error}</p> : null}
@@ -49,7 +49,7 @@ function Boards() {
 
       {!loading && boards.length === 0 ? (
         <p className="panel mt-8 p-5 text-[13px] text-muted-foreground">
-          No boards yet — run a sync from the dashboard once your Monday token is saved.
+          No boards yet — they appear after the next sync, or once live sync is turned on in Integrations.
         </p>
       ) : null}
 

@@ -4,7 +4,7 @@ import AppShell from "@/components/shell/AppShell";
 import IntegrationCard from "@/components/integrations/IntegrationCard";
 import SsoCallback from "@/components/integrations/SsoCallback";
 import WhatsAppConnect from "@/components/assistant/WhatsAppConnect";
-import SyncButton from "@/components/dashboard/SyncButton";
+import LastSynced from "@/components/dashboard/LastSynced";
 import MondayLiveSync from "@/components/integrations/MondayLiveSync";
 import useAuthedData from "@/lib/useAuthedData";
 import { getHolidays, getIntegrationStatus } from "@/lib/server-fns";
@@ -51,7 +51,7 @@ function Integrations() {
           {monday?.mondayConfigured ? (
             <>
               <div className="pt-1">
-                <SyncButton onSynced={status.reload} lastSync={monday.lastSync} />
+                <LastSynced lastSync={monday.lastSync} />
               </div>
               <MondayLiveSync />
             </>

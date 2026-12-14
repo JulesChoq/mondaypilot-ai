@@ -4,7 +4,7 @@ import StatCard from "@/components/dashboard/StatCard";
 import BoardCard from "@/components/dashboard/BoardCard";
 import RecentItems from "@/components/dashboard/RecentItems";
 import DailyBriefCard from "@/components/dashboard/DailyBriefCard";
-import SyncButton from "@/components/dashboard/SyncButton";
+import LastSynced from "@/components/dashboard/LastSynced";
 import SetupNotice from "@/components/dashboard/SetupNotice";
 import useAuthedData from "@/lib/useAuthedData";
 import { getDashboard } from "@/lib/server-fns";
@@ -50,7 +50,7 @@ function Dashboard() {
             Every ongoing project in one place, so you always know what's moving and what needs attention.
           </p>
         </div>
-        {data?.configured ? <SyncButton onSynced={reload} lastSync={data?.lastSync} /> : null}
+        {data?.configured ? <LastSynced lastSync={data?.lastSync} /> : null}
       </div>
 
       {error ? (
