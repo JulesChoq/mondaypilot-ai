@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import AppShell from "@/components/shell/AppShell";
-import SsoSettings from "@/components/settings/SsoSettings";
 import GithubSettings from "@/components/settings/GithubSettings";
 import { useAuth } from "@/lib/AuthContext";
 import useAuthedData from "@/lib/useAuthedData";
@@ -22,7 +21,7 @@ function SettingsPage() {
         <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Configure</p>
         <h1 className="mt-2 font-display text-[36px] tracking-tight">Settings</h1>
         <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-muted-foreground">
-          Sign-in and the repository are set up here, next to the data they govern.
+          The repository and the rules around it are kept here, next to the data they govern.
         </p>
       </div>
 
@@ -50,8 +49,7 @@ function SettingsPanels() {
   }
 
   return (
-    <div className="mt-8 grid items-start gap-3 xl:grid-cols-2">
-      <SsoSettings sso={settings.data?.sso} />
+    <div className="mt-8 max-w-2xl">
       <GithubSettings github={settings.data?.github} onSaved={settings.reload} />
     </div>
   );

@@ -29,8 +29,7 @@ function Integrations() {
         <h1 className="mt-2 font-display text-[36px] tracking-tight">Integrations</h1>
         <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-muted-foreground">
           Monday supplies the boards, WhatsApp carries the analyst to your phone, and a public
-          holiday API feeds the due-date checks. Sign-in and the repository are configured in
-          Settings.
+          holiday API feeds the due-date checks. The repository is configured in Settings.
         </p>
       </div>
 

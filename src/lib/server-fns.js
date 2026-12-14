@@ -1,5 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-import { secrets } from "base44:runtime";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
 import { isMondayConfigured, syncMondayBoards } from "@/lib/monday.server";
@@ -278,10 +277,6 @@ export const getSettings = createServerFn({ method: "GET" })
     const settings = records[0] ?? null;
 
     return {
-      sso: {
-        configured: Boolean(secrets.get("sso_client_id") && secrets.get("sso_discovery_url")),
-        discoveryUrl: String(secrets.get("sso_discovery_url") ?? ""),
-      },
       github: {
         repo: settings?.github_repo ?? "",
         branch: settings?.github_branch || "main",
