@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import AppShell from "@/components/shell/AppShell";
 import StatCard from "@/components/dashboard/StatCard";
 import BoardCard from "@/components/dashboard/BoardCard";
-import RecentItems from "@/components/dashboard/RecentItems";
 import DailyBriefCard from "@/components/dashboard/DailyBriefCard";
 import LastSynced from "@/components/dashboard/LastSynced";
 import SetupNotice from "@/components/dashboard/SetupNotice";
@@ -124,10 +123,6 @@ function Dashboard() {
               ))}
             </div>
           </section>
-
-          <div className="mt-4">
-            <RecentItems items={data?.recentItems ?? []} />
-          </div>
         </>
       ) : null}
     </AppShell>
