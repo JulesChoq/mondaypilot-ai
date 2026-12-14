@@ -114,7 +114,7 @@ export default function AssistantPanel({ open, onClose }) {
           {messages.length === 0 && state === "ready" ? (
             <div className="space-y-3">
               <p className="text-[12px] leading-relaxed text-muted-foreground">
-                Ask about your projects and tasks — counts, blockers, owners, due dates.
+                Ask me anything about your projects and work — counts, blockers, owners, due dates.
               </p>
               <div className="flex flex-wrap gap-2">
                 {SUGGESTIONS.map((suggestion) => (
@@ -147,7 +147,7 @@ export default function AssistantPanel({ open, onClose }) {
         <input
           value={input}
           onChange={(event) => setInput(event.target.value)}
-          placeholder="Ask about your boards…"
+          placeholder="Ask me anything about your work…"
           className="h-10 flex-1 rounded-full border border-border/70 bg-background/60 px-4 text-[13px] outline-none transition-colors placeholder:text-muted-foreground focus:border-primary/40"
         />
         <button
