@@ -1,19 +1,19 @@
-import { CheckCircle2, KeyRound, Loader2, RefreshCw } from "lucide-react";
-import useMondayToken from "@/components/integrations/useMondayToken";
+import { CheckCircle2, Loader2, Plug, RefreshCw } from "lucide-react";
+import useMondaySync from "@/components/integrations/useMondaySync";
 
-export default function MondayTokenConnect({ onSynced }) {
-  const { data, loading, error, reload, busy, sync, feedback, syncError } = useMondayToken(onSynced);
+export default function MondayConnectorStatus({ onSynced }) {
+  const { data, loading, error, reload, busy, sync, feedback, syncError } = useMondaySync(onSynced);
   const problem = error || data?.error || syncError;
   return (
     <div className="space-y-2 rounded-xl border border-border/70 bg-secondary/30 p-3">
       <p className="flex items-center gap-2 text-[12px] text-foreground">
-        {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : data?.connected ? <CheckCircle2 className="h-3.5 w-3.5 text-primary" /> : <KeyRound className="h-3.5 w-3.5" />}
-        {loading ? "Checking personal API token…" : data?.connected ? `Connected as ${data.accountName}` : "Personal API token connection"}
+        {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : data?.connected ? <CheckCircle2 className="h-3.5 w-3.5 text-primary" /> : <Plug className="h-3.5 w-3.5" />}
+        {loading ? "Checking the Monday.com connector…" : data?.connected ? `Connected as ${data.accountName}` : "Monday.com connector not connected"}
       </p>
       <p className="text-[11px] leading-relaxed text-muted-foreground">
-        {data?.configured
-          ? "Uses the saved personal token tied to your Monday user. No OAuth sign-in or developer app is needed."
-          : "The app owner needs to save a Monday personal API token as MONDAY_API_TOKEN before syncing."}
+        {data?.connected
+          ? "Boards are read through the shared Monday.com connector, so no personal API token is involved."
+          : "Connect the Monday.com connector for this app; its shared account then supplies every board and item."}
       </p>
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => reload()} disabled={loading || busy} className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-card/60 px-3 py-1.5 text-[11px] text-foreground hover:border-primary/40 disabled:opacity-60">

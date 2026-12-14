@@ -1,9 +1,10 @@
-import { secrets } from "base44:runtime";
-
 const MONDAY_ENDPOINT = "https://api.monday.com/v2";
 const MONDAY_API_VERSION = "2024-10";
 const MAX_BOARDS = 25;
 const MAX_ITEMS_PER_BOARD = 300;
+
+// Workspace-registered monday.com connector, consented once for the whole app (shared account).
+export const MONDAY_CONNECTOR_ID = "6b204530f7bf457e7d63a1bd";
 
 const BOARDS_QUERY = `
 query MondayPilotBoards {
@@ -34,23 +35,39 @@ query MondayPilotBoards {
   }
 }`;
 
-export function isMondayConfigured() {
-  return Boolean(secrets.get("MONDAY_API_TOKEN"));
+const serviceClient = (base44) => base44.asServiceRole ?? base44;
+
+// The connector token lives with the platform: nothing is read from app secrets.
+async function mondayAccessToken(base44) {
+  try {
+    const connection = await serviceClient(base44).connectors.getWorkspaceConnection(
+      MONDAY_CONNECTOR_ID,
+    );
+    const token = String(connection?.accessToken ?? "").trim();
+    return token || null;
+  } catch {
+    return null;
+  }
 }
 
-export async function mondayGraphql(query, variables) {
-  const token = String(secrets.get("MONDAY_API_TOKEN") ?? "")
-    .replace(/^Bearer\s+/i, "")
-    .trim();
+export async function isMondayConnected(base44) {
+  return Boolean(await mondayAccessToken(base44));
+}
+
+export async function mondayGraphql(base44, query, variables) {
+  const token = await mondayAccessToken(base44);
   if (!token) {
-    throw Object.assign(new Error("Monday API token is not configured yet."), { status: 400 });
+    throw Object.assign(
+      new Error("Monday.com is not connected yet. Connect the Monday.com connector first."),
+      { status: 400 },
+    );
   }
 
   const response = await fetch(MONDAY_ENDPOINT, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: token,
+      Authorization: `Bearer ${token}`,
       "API-Version": MONDAY_API_VERSION,
     },
     body: JSON.stringify(variables ? { query, variables } : { query }),
@@ -64,6 +81,26 @@ export async function mondayGraphql(query, variables) {
     throw new Error(payload.errors[0]?.message || "Monday API returned an error");
   }
   return payload?.data;
+}
+
+// Reads the connected account behind the connector, for the integrations page.
+export async function mondayStatus(base44) {
+  if (!(await isMondayConnected(base44))) {
+    return { connected: false, accountName: "", error: null };
+  }
+  try {
+    const data = await mondayGraphql(base44, "query MondayPilotConnectionCheck { me { id name } }");
+    if (!data?.me?.id) {
+      return { connected: false, accountName: "", error: "Monday could not verify this connection." };
+    }
+    return { connected: true, accountName: data.me.name || "your Monday account", error: null };
+  } catch (error) {
+    return {
+      connected: false,
+      accountName: "",
+      error: error?.message || "Could not verify the Monday.com connector.",
+    };
+  }
 }
 
 function detectColumns(items) {
@@ -113,11 +150,12 @@ function buildItemRow(board, item, columns) {
 const pageItems = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
 
 export async function syncMondayBoards(base44) {
-  const data = await mondayGraphql(BOARDS_QUERY);
+  const data = await mondayGraphql(base44, BOARDS_QUERY);
   const boards = Array.isArray(data?.boards) ? data.boards : [];
+  const entities = serviceClient(base44).entities;
 
   const existing = new Map(
-    pageItems(await base44.entities.Board.filter({}, { limit: 200 })).map((board) => [
+    pageItems(await entities.Board.filter({}, { limit: 200 })).map((board) => [
       String(board.monday_board_id),
       board,
     ]),
@@ -149,12 +187,12 @@ export async function syncMondayBoards(base44) {
     };
 
     const match = existing.get(String(board.id));
-    if (match) await base44.entities.Board.update(match.id, record);
-    else await base44.entities.Board.create(record);
+    if (match) await entities.Board.update(match.id, record);
+    else await entities.Board.create(record);
 
-    await base44.entities.MondayItem.deleteMany({ board_id: String(board.id) });
+    await entities.MondayItem.deleteMany({ board_id: String(board.id) });
     for (let index = 0; index < rows.length; index += 100) {
-      await base44.entities.MondayItem.bulkCreate(rows.slice(index, index + 100));
+      await entities.MondayItem.bulkCreate(rows.slice(index, index + 100));
     }
 
     itemTotal += rows.length;

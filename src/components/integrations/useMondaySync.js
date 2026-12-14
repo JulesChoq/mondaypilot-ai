@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import useAuthedData from "@/lib/useAuthedData";
 import { getMondayConnection, syncMondayNow } from "@/lib/server-fns";
 
-export default function useMondayToken(onSynced) {
+export default function useMondaySync(onSynced) {
   const connection = useAuthedData(getMondayConnection);
   const sync = useServerFn(syncMondayNow);
   const [feedback, setFeedback] = useState("");
@@ -17,7 +17,7 @@ export default function useMondayToken(onSynced) {
     },
     onSuccess: async (result) => {
       await onSynced?.();
-      setFeedback(`${result.boards} boards and ${result.items} items synced using your personal token.`);
+      setFeedback(`${result.boards} boards and ${result.items} items synced through the connector.`);
     },
   });
   return { ...connection, busy: mutation.isPending, sync: mutation.mutate, feedback, syncError: mutation.error?.message };

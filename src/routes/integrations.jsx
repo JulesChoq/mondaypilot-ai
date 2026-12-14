@@ -5,7 +5,7 @@ import IntegrationCard from "@/components/integrations/IntegrationCard";
 import ApiSourceCard from "@/components/integrations/ApiSourceCard";
 import LastSynced from "@/components/dashboard/LastSynced";
 import MondayLiveSync from "@/components/integrations/MondayLiveSync";
-import MondayTokenConnect from "@/components/integrations/MondayTokenConnect";
+import MondayConnectorStatus from "@/components/integrations/MondayConnectorStatus";
 import AddIntegrationDialog from "@/components/integrations/AddIntegrationDialog";
 import useAuthedData from "@/lib/useAuthedData";
 import { getHolidays, getIntegrationStatus } from "@/lib/server-fns";
@@ -41,20 +41,20 @@ function Integrations() {
         <IntegrationCard
           icon={Table2}
           title="Monday.com"
-          subtitle="Boards and items · Personal API token"
+          subtitle="Boards and items · Shared connector"
           status={monday?.mondayConfigured ? "connected" : "setup"}
         >
           <p>
             {monday?.mondayConfigured
               ? `${monday.boardCount} ${monday.boardCount === 1 ? "board" : "boards"} mirrored · synced ${relativeTime(monday.lastSync?.created_date)}`
-              : "Save your Monday personal API token securely as MONDAY_API_TOKEN to connect."}
+              : "Connect the shared Monday.com connector to pull your boards."}
           </p>
           <p>
             Read through Monday's GraphQL API, then written into the app's own board and item
             records so the dashboard and the analyst read the same source.
           </p>
           <div className="pt-1">
-            <MondayTokenConnect onSynced={status.reload} />
+            <MondayConnectorStatus onSynced={status.reload} />
           </div>
           {monday?.mondayConfigured ? (
             <>

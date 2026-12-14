@@ -38,7 +38,7 @@ export function isWebhookKey(value) {
 const webhookUrl = () => `${WEBHOOK_BASE}${WEBHOOK_PATH}?key=${WEBHOOK_KEY}`;
 
 export async function registerMondayWebhooks(base44) {
-  const data = await mondayGraphql(BOARD_IDS_QUERY);
+  const data = await mondayGraphql(base44, BOARD_IDS_QUERY);
   const boardIds = (data?.boards ?? []).map((board) => String(board.id));
 
   const existing = new Map(
@@ -60,6 +60,7 @@ export async function registerMondayWebhooks(base44) {
       WEBHOOK_EVENTS.filter((event) => !registered.has(event)).map(async (event) => {
         try {
           await mondayGraphql(
+            base44,
             CREATE_WEBHOOK,
             {
               boardId: String(boardId),
