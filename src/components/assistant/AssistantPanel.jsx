@@ -42,7 +42,7 @@ export default function AssistantPanel({ open, onClose }) {
   return (
     <div
       className={[
-        "fixed bottom-24 right-4 z-50 flex h-[min(560px,calc(100dvh-8rem))] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-[0_30px_80px_-20px_rgba(0,0,0,0.85)] transition-all duration-300 sm:right-6",
+        "fixed bottom-24 right-4 z-50 flex h-[min(560px,calc(100dvh-8rem))] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-[0_30px_80px_-24px_rgba(10,12,16,0.35)] transition-all duration-300 sm:right-6",
         open
           ? "pointer-events-auto translate-y-0 opacity-100"
           : "pointer-events-none translate-y-3 opacity-0",
