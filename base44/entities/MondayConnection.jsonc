@@ -1,0 +1,60 @@
+{
+  "name": "MondayConnection",
+  "type": "object",
+  "properties": {
+    "access_token": {
+      "type": "string",
+      "description": "Monday OAuth access token issued for this app"
+    },
+    "scope": {
+      "type": "string",
+      "description": "Scopes granted by the Monday app"
+    },
+    "account_id": {
+      "type": "string",
+      "description": "Monday user id the connection was authorised by"
+    },
+    "account_name": {
+      "type": "string",
+      "description": "Monday user name shown in the integrations page"
+    },
+    "account_email": {
+      "type": "string",
+      "description": "Monday user email of the authorising admin"
+    },
+    "connected_by": {
+      "type": "string",
+      "description": "Who completed the Monday sign-in"
+    },
+    "connected_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the connection was made"
+    }
+  },
+  "required": [
+    "access_token"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

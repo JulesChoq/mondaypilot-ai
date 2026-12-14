@@ -9,6 +9,14 @@ import {
   loadMondayWebhookStatus,
   registerMondayWebhooks,
 } from "@/lib/monday-webhooks.server";
+import {
+  MONDAY_REDIRECT_URI,
+  clearMondayConnection,
+  createOAuthState,
+  isMondayOAuthConfigured,
+  loadMondayConnection,
+  mondayAuthorizeUrl,
+} from "@/lib/monday-oauth.server";
 import { statusTone, totalsByTone } from "@/lib/status";
 
 const pageItems = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
@@ -97,12 +105,13 @@ export const getDashboard = createServerFn({ method: "GET" })
   .middleware([requireUser])
   .handler(async ({ context }) => {
     const base44 = context.getBase44();
-    const [boardPage, syncPage, healthPage, calendar, brief] = await Promise.all([
+    const [boardPage, syncPage, healthPage, calendar, brief, connection] = await Promise.all([
       base44.entities.Board.filter({}, { sort: "-item_count", limit: 40 }),
       base44.entities.SyncLog.filter({}, { sort: "-created_date", limit: 1 }),
       base44.entities.MondayItem.filter({}, { sort: "due_date", limit: 500 }),
       loadHolidayCalendar(),
       loadLatestBrief(base44),
+      loadMondayConnection(base44.asServiceRole),
     ]);
 
     const itemsByBoard = new Map();
@@ -127,7 +136,7 @@ export const getDashboard = createServerFn({ method: "GET" })
       : 0;
 
     return {
-      configured: isMondayConfigured(),
+      configured: isMondayConfigured() || Boolean(connection),
       boards,
       lastSync: pageItems(syncPage)[0] ?? null,
       brief,
@@ -223,16 +232,52 @@ export const enableMondayWebhooks = createServerFn({ method: "POST" })
     return registerMondayWebhooks(context.getBase44().asServiceRole);
   });
 
+export const getMondayConnection = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    const connection = await loadMondayConnection(context.getBase44().asServiceRole);
+    return {
+      oauthConfigured: isMondayOAuthConfigured(),
+      redirectUri: MONDAY_REDIRECT_URI,
+      connected: Boolean(connection),
+      accountName: connection?.account_name ?? "",
+      connectedAt: connection?.connected_at ?? null,
+      canManage: context.user?.role === "admin",
+    };
+  });
+
+export const startMondayOAuth = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    requireAdmin(context);
+    if (!isMondayOAuthConfigured()) {
+      throw Object.assign(
+        new Error("Save MONDAY_CLIENT_ID and MONDAY_CLIENT_SECRET in Secrets first."),
+        { status: 400 },
+      );
+    }
+    return { url: mondayAuthorizeUrl(await createOAuthState()) };
+  });
+
+export const disconnectMonday = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    requireAdmin(context);
+    await clearMondayConnection(context.getBase44().asServiceRole);
+    return { connected: false };
+  });
+
 export const getIntegrationStatus = createServerFn({ method: "GET" })
   .middleware([requireUser])
   .handler(async ({ context }) => {
     const base44 = context.getBase44();
-    const [syncPage, boardCount] = await Promise.all([
+    const [syncPage, boardCount, connection] = await Promise.all([
       base44.entities.SyncLog.filter({}, { sort: "-created_date", limit: 1 }),
       base44.entities.Board.count({}),
+      loadMondayConnection(base44.asServiceRole),
     ]);
     return {
-      mondayConfigured: isMondayConfigured(),
+      mondayConfigured: isMondayConfigured() || Boolean(connection),
       boardCount,
       lastSync: pageItems(syncPage)[0] ?? null,
     };

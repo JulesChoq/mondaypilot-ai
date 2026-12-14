@@ -6,6 +6,7 @@ import SsoCallback from "@/components/integrations/SsoCallback";
 import WhatsAppConnect from "@/components/assistant/WhatsAppConnect";
 import LastSynced from "@/components/dashboard/LastSynced";
 import MondayLiveSync from "@/components/integrations/MondayLiveSync";
+import MondayOAuthConnect from "@/components/integrations/MondayOAuthConnect";
 import useAuthedData from "@/lib/useAuthedData";
 import { getHolidays, getIntegrationStatus } from "@/lib/server-fns";
 import { relativeTime } from "@/lib/format";
@@ -48,6 +49,9 @@ function Integrations() {
             Read through Monday's GraphQL API, then written into the app's own board and item
             records so the dashboard and the analyst read the same source.
           </p>
+          <div className="pt-1">
+            <MondayOAuthConnect />
+          </div>
           {monday?.mondayConfigured ? (
             <>
               <div className="pt-1">
