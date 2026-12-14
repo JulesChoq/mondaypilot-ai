@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
 import { isMondayConfigured, syncMondayBoards } from "@/lib/monday.server";
 import { loadHolidayCalendar, loadHolidayOverlap } from "@/lib/holidays.server";
+import { generateBrief, loadLatestBrief } from "@/lib/daily-brief.server";
 import { statusTone, totalsByTone } from "@/lib/status";
 
 const pageItems = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
@@ -83,12 +84,13 @@ export const getDashboard = createServerFn({ method: "GET" })
   .middleware([requireUser])
   .handler(async ({ context }) => {
     const base44 = context.getBase44();
-    const [boardPage, itemPage, syncPage, healthPage, calendar] = await Promise.all([
+    const [boardPage, itemPage, syncPage, healthPage, calendar, brief] = await Promise.all([
       base44.entities.Board.filter({}, { sort: "-item_count", limit: 40 }),
       base44.entities.MondayItem.filter({}, { sort: "-monday_updated_at", limit: 8 }),
       base44.entities.SyncLog.filter({}, { sort: "-created_date", limit: 1 }),
       base44.entities.MondayItem.filter({}, { sort: "due_date", limit: 500 }),
       loadHolidayCalendar(),
+      loadLatestBrief(base44),
     ]);
 
     const itemsByBoard = new Map();
@@ -117,8 +119,23 @@ export const getDashboard = createServerFn({ method: "GET" })
       boards,
       recentItems: pageItems(itemPage),
       lastSync: pageItems(syncPage)[0] ?? null,
+      brief,
       kpis: { ...totalsByTone(boards), score, scoreLabel: healthLabel(score) },
     };
+  });
+
+export const getDailyBrief = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => loadLatestBrief(context.getBase44()));
+
+export const generateDailyBrief = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    try {
+      return await generateBrief(context.getBase44().asServiceRole);
+    } catch {
+      return null;
+    }
   });
 
 export const getBoardDetail = createServerFn({ method: "GET" })

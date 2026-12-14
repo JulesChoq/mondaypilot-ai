@@ -7,9 +7,9 @@ export const TONE_COLORS = {
 };
 
 export const SCORE_COLORS = {
-  Healthy: "#00c875",
-  Watch: "#fdab3d",
-  "At risk": "#e2445c",
+  Healthy: "#0b8a4b",
+  Watch: "#a8660a",
+  "At risk": "#c0273c",
 };
 
 export const TONE_LABELS = {

@@ -3,7 +3,7 @@ import AppShell from "@/components/shell/AppShell";
 import StatCard from "@/components/dashboard/StatCard";
 import BoardCard from "@/components/dashboard/BoardCard";
 import RecentItems from "@/components/dashboard/RecentItems";
-import AssistantTeaser from "@/components/dashboard/AssistantTeaser";
+import DailyBriefCard from "@/components/dashboard/DailyBriefCard";
 import SyncButton from "@/components/dashboard/SyncButton";
 import SetupNotice from "@/components/dashboard/SetupNotice";
 import useAuthedData from "@/lib/useAuthedData";
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/")({
       { title: "MondayPilot · Company Portfolio Dashboard" },
       {
         name: "description",
-        content: "Live metrics across every Monday.com board, with an AI analyst on top of the data.",
+        content: "Live metrics across every Monday.com board, with a daily AI brief on top of the data.",
       },
     ],
   }),
@@ -58,11 +58,14 @@ function Dashboard() {
       ) : null}
 
       {loading ? (
-        <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-          {[0, 1, 2, 3].map((index) => (
-            <div key={index} className="panel h-[136px] animate-pulse" />
-          ))}
-        </div>
+        <>
+          <div className="panel mt-8 h-[260px] animate-pulse" />
+          <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+            {[0, 1, 2, 3].map((index) => (
+              <div key={index} className="panel h-[136px] animate-pulse" />
+            ))}
+          </div>
+        </>
       ) : null}
 
       {needsSetup ? (
@@ -73,7 +76,11 @@ function Dashboard() {
 
       {!loading && boards.length > 0 ? (
         <>
-          <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+          <div className="mt-8">
+            <DailyBriefCard brief={data?.brief} />
+          </div>
+
+          <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
             <StatCard
               label="Project score"
               value={kpis?.score ?? 0}
@@ -102,25 +109,19 @@ function Dashboard() {
             />
           </div>
 
-          <div className="mt-10 grid gap-4 lg:grid-cols-12">
-            <section className="lg:col-span-8">
-              <div className="flex items-center justify-between">
-                <h2 className="text-[13px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-                  Boards
-                </h2>
-                <span className="text-[11px] text-muted-foreground">{boards.length} connected</span>
-              </div>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                {boards.map((board) => (
-                  <BoardCard key={board.id} board={board} />
-                ))}
-              </div>
-            </section>
-
-            <aside className="space-y-3 lg:col-span-4">
-              <AssistantTeaser />
-            </aside>
-          </div>
+          <section className="mt-10">
+            <div className="flex items-center justify-between">
+              <h2 className="text-[13px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                Boards
+              </h2>
+              <span className="text-[11px] text-muted-foreground">{boards.length} connected</span>
+            </div>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {boards.map((board) => (
+                <BoardCard key={board.id} board={board} />
+              ))}
+            </div>
+          </section>
 
           <div className="mt-4">
             <RecentItems items={data?.recentItems ?? []} />

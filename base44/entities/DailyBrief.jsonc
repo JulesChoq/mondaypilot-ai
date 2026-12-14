@@ -1,0 +1,83 @@
+{
+  "name": "DailyBrief",
+  "type": "object",
+  "properties": {
+    "headline": {
+      "type": "string",
+      "description": "One-line summary headline of the portfolio state"
+    },
+    "summary": {
+      "type": "string",
+      "description": "Two to four sentences on what needs attention today"
+    },
+    "actions": {
+      "type": "array",
+      "description": "Short list of the top items to act on",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Concrete next step"
+          },
+          "detail": {
+            "type": "string",
+            "description": "Supporting fact from the board data"
+          },
+          "board": {
+            "type": "string",
+            "description": "Board the item belongs to"
+          }
+        }
+      }
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the brief was written"
+    },
+    "boards_covered": {
+      "type": "number",
+      "description": "Boards included in the brief"
+    },
+    "items_covered": {
+      "type": "number",
+      "description": "Items included in the brief"
+    }
+  },
+  "required": [
+    "headline",
+    "summary"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
