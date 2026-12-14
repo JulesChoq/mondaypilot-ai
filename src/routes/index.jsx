@@ -50,7 +50,9 @@ function Dashboard() {
             Every ongoing project in one place, so you always know what's moving and what needs attention.
           </p>
         </div>
-        {data?.configured ? <LastSynced lastSync={data?.lastSync} /> : null}
+        {data?.configured ? (
+          <LastSynced lastSync={data?.lastSync} live={data?.liveSync?.liveBoards > 0} />
+        ) : null}
       </div>
 
       {error ? (

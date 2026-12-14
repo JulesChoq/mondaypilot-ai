@@ -4,7 +4,11 @@ import { requireUser } from "@/lib/auth-middleware";
 import { isMondayConfigured, syncMondayBoards } from "@/lib/monday.server";
 import { loadHolidayCalendar, loadHolidayOverlap } from "@/lib/holidays.server";
 import { generateBrief, loadLatestBrief } from "@/lib/daily-brief.server";
-import { loadMondayWebhookStatus, registerMondayWebhooks } from "@/lib/monday-webhooks.server";
+import {
+  WEBHOOK_EVENTS,
+  loadMondayWebhookStatus,
+  registerMondayWebhooks,
+} from "@/lib/monday-webhooks.server";
 import { statusTone, totalsByTone } from "@/lib/status";
 
 const pageItems = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
@@ -121,6 +125,12 @@ export const getDashboard = createServerFn({ method: "GET" })
       recentItems: pageItems(itemPage),
       lastSync: pageItems(syncPage)[0] ?? null,
       brief,
+      liveSync: {
+        boards: boards.length,
+        liveBoards: boards.filter(
+          (board) => (board.webhook_events ?? []).length >= WEBHOOK_EVENTS.length,
+        ).length,
+      },
       kpis: { ...totalsByTone(boards), score, scoreLabel: healthLabel(score) },
     };
   });

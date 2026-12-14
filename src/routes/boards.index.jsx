@@ -34,7 +34,9 @@ function Boards() {
             Every board mirrored from Monday, with its status mix at a glance.
           </p>
         </div>
-        {data?.configured ? <LastSynced lastSync={data?.lastSync} /> : null}
+        {data?.configured ? (
+          <LastSynced lastSync={data?.lastSync} live={data?.liveSync?.liveBoards > 0} />
+        ) : null}
       </div>
 
       {error ? <p className="panel mt-8 p-5 text-[13px] text-muted-foreground">{error}</p> : null}
