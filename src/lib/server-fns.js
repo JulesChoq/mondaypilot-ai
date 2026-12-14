@@ -97,13 +97,12 @@ export const getDashboard = createServerFn({ method: "GET" })
   .middleware([requireUser])
   .handler(async ({ context }) => {
     const base44 = context.getBase44();
-    const [boardPage, syncPage, healthPage, calendar, brief, monday] = await Promise.all([
+    const [boardPage, syncPage, healthPage, calendar, brief] = await Promise.all([
       base44.entities.Board.filter({}, { sort: "-item_count", limit: 40 }),
       base44.entities.SyncLog.filter({}, { sort: "-created_date", limit: 1 }),
       base44.entities.MondayItem.filter({}, { sort: "due_date", limit: 500 }),
       loadHolidayCalendar(),
       loadLatestBrief(base44),
-      mondayStatus(base44),
     ]);
 
     const itemsByBoard = new Map();
@@ -128,7 +127,6 @@ export const getDashboard = createServerFn({ method: "GET" })
       : 0;
 
     return {
-      configured: monday.connected,
       boards,
       lastSync: pageItems(syncPage)[0] ?? null,
       brief,
