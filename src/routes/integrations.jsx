@@ -5,7 +5,7 @@ import IntegrationCard from "@/components/integrations/IntegrationCard";
 import ApiSourceCard from "@/components/integrations/ApiSourceCard";
 import LastSynced from "@/components/dashboard/LastSynced";
 import MondayLiveSync from "@/components/integrations/MondayLiveSync";
-import MondayOAuthConnect from "@/components/integrations/MondayOAuthConnect";
+import MondayTokenConnect from "@/components/integrations/MondayTokenConnect";
 import AddIntegrationDialog from "@/components/integrations/AddIntegrationDialog";
 import useAuthedData from "@/lib/useAuthedData";
 import { getHolidays, getIntegrationStatus } from "@/lib/server-fns";
@@ -13,16 +13,12 @@ import { relativeTime } from "@/lib/format";
 
 export const Route = createFileRoute("/integrations")({
   ssr: false,
-  validateSearch: (search) => ({
-    ...(typeof search.monday === "string" ? { monday: search.monday.slice(0, 30) } : {}),
-    ...(typeof search.reason === "string" ? { reason: search.reason.slice(0, 80) } : {}),
-  }),
+
   head: () => ({ meta: [{ title: "Integrations · MondayPilot" }] }),
   component: Integrations,
 });
 
 function Integrations() {
-  const search = Route.useSearch();
   const status = useAuthedData(getIntegrationStatus);
   const holidays = useAuthedData(getHolidays);
   const monday = status.data;
@@ -45,20 +41,20 @@ function Integrations() {
         <IntegrationCard
           icon={Table2}
           title="Monday.com"
-          subtitle="Boards and items"
+          subtitle="Boards and items · Personal API token"
           status={monday?.mondayConfigured ? "connected" : "setup"}
         >
           <p>
             {monday?.mondayConfigured
               ? `${monday.boardCount} ${monday.boardCount === 1 ? "board" : "boards"} mirrored · synced ${relativeTime(monday.lastSync?.created_date)}`
-              : "Connect your Monday account below, or save a personal API token as MONDAY_API_TOKEN in Secrets."}
+              : "Save your Monday personal API token securely as MONDAY_API_TOKEN to connect."}
           </p>
           <p>
             Read through Monday's GraphQL API, then written into the app's own board and item
             records so the dashboard and the analyst read the same source.
           </p>
           <div className="pt-1">
-            <MondayOAuthConnect outcome={search.monday} reason={search.reason} onConnectionChange={status.reload} />
+            <MondayTokenConnect onSynced={status.reload} />
           </div>
           {monday?.mondayConfigured ? (
             <>

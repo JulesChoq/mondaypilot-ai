@@ -1,5 +1,4 @@
 import { mondayGraphql, syncMondayBoards } from "@/lib/monday.server";
-import { resolveMondayToken } from "@/lib/monday-oauth.server";
 
 // Incoming webhooks must reach the published app, not the dev preview.
 const WEBHOOK_BASE = "https://pilot-monday-flow.base44.app";
@@ -39,8 +38,7 @@ export function isWebhookKey(value) {
 const webhookUrl = () => `${WEBHOOK_BASE}${WEBHOOK_PATH}?key=${WEBHOOK_KEY}`;
 
 export async function registerMondayWebhooks(base44) {
-  const token = await resolveMondayToken(base44);
-  const data = await mondayGraphql(BOARD_IDS_QUERY, null, token);
+  const data = await mondayGraphql(BOARD_IDS_QUERY);
   const boardIds = (data?.boards ?? []).map((board) => String(board.id));
 
   const existing = new Map(
@@ -68,7 +66,6 @@ export async function registerMondayWebhooks(base44) {
               url: webhookUrl(),
               event,
             },
-            token,
           );
           return { event, ok: true };
         } catch (error) {

@@ -1,5 +1,4 @@
 import { secrets } from "base44:runtime";
-import { resolveMondayToken } from "@/lib/monday-oauth.server";
 
 const MONDAY_ENDPOINT = "https://api.monday.com/v2";
 const MONDAY_API_VERSION = "2024-10";
@@ -39,12 +38,10 @@ export function isMondayConfigured() {
   return Boolean(secrets.get("MONDAY_API_TOKEN"));
 }
 
-export async function mondayGraphql(query, variables, accessToken) {
-  const token =
-    accessToken ||
-    String(secrets.get("MONDAY_API_TOKEN") ?? "")
-      .replace(/^Bearer\s+/i, "")
-      .trim();
+export async function mondayGraphql(query, variables) {
+  const token = String(secrets.get("MONDAY_API_TOKEN") ?? "")
+    .replace(/^Bearer\s+/i, "")
+    .trim();
   if (!token) {
     throw Object.assign(new Error("Monday API token is not configured yet."), { status: 400 });
   }
@@ -116,8 +113,7 @@ function buildItemRow(board, item, columns) {
 const pageItems = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
 
 export async function syncMondayBoards(base44) {
-  const token = await resolveMondayToken(base44);
-  const data = await mondayGraphql(BOARDS_QUERY, null, token);
+  const data = await mondayGraphql(BOARDS_QUERY);
   const boards = Array.isArray(data?.boards) ? data.boards : [];
 
   const existing = new Map(
