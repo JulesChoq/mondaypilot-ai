@@ -85,7 +85,7 @@ function buildSnapshot(boards, items, calendar) {
 const RESPONSE_SCHEMA = {
   type: "object",
   properties: {
-    headline: { type: "string", description: "One short line, at most 9 words, no greeting, no emoji." },
+    headline: { type: "string", description: "The most important finding, at most 10 words, no date, no greeting, no emoji." },
     summary: { type: "string", description: "2 to 4 plain sentences, at most 90 words." },
     actions: {
       type: "array",
@@ -122,7 +122,7 @@ export async function generateBrief(base44) {
     "",
     "Rules:",
     "- Ground every claim in the DATA below. Never invent boards, people, dates or numbers.",
-    "- headline: one specific line, at most 9 words. No greeting, no emoji, no trailing period needed.",
+    "- headline: lead with the single most important finding in plain words, at most 10 words. Never a date, never the words 'portfolio report', no greeting, no emoji.",
     "- summary: 2 to 4 sentences, at most 90 words, plain prose, no markdown. Focus on what needs attention: stuck and overdue work, holiday conflicts on deadlines, and which boards are slipping. Use real counts and board names.",
     "- actions: 3 to 5 concrete next steps, most urgent first. Each has a short imperative title, a detail quoting the supporting fact, and the board name it belongs to.",
     "- Write in English. Translate any non-English status labels.",
