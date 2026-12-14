@@ -6,6 +6,14 @@
       "type": "string",
       "description": "Monday OAuth access token issued for this app"
     },
+    "refresh_token": {
+      "type": "string",
+      "description": "Rotating OAuth 2.1 refresh token, used only on the server"
+    },
+    "expires_at": {
+      "type": "string",
+      "description": "Access-token expiry, blank for legacy non-expiring tokens"
+    },
     "scope": {
       "type": "string",
       "description": "Scopes granted by the Monday app"

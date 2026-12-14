@@ -1,11 +1,13 @@
 import { secrets } from "base44:runtime";
+import { mondayOAuthError, safeMondayErrorCode } from "@/lib/monday-oauth-errors";
+export { createOAuthState, verifyOAuthState } from "@/lib/monday-oauth-session.server";
 
 const AUTHORIZE_URL = "https://auth.monday.com/oauth2/authorize";
-const TOKEN_URL = "https://auth.monday.com/oauth2/token";
+const LEGACY_TOKEN_URL = "https://auth.monday.com/oauth2/token";
+const TOKEN_URL = "https://auth.monday.com/oauth_ms/oauth/token";
 const GRAPHQL_ENDPOINT = "https://api.monday.com/v2";
 const MONDAY_API_VERSION = "2024-10";
 const APP_URL = "https://pilot-monday-flow.base44.app";
-const STATE_TTL_MS = 10 * 60 * 1000;
 
 export const MONDAY_REDIRECT_URI = `${APP_URL}/api/public-routes/monday-oauth`;
 
@@ -16,65 +18,47 @@ export function isMondayOAuthConfigured() {
   return Boolean(clientId() && clientSecret());
 }
 
-const encoder = new TextEncoder();
-
-async function signState(payload) {
-  const key = await crypto.subtle.importKey(
-    "raw",
-    encoder.encode(clientSecret()),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
-  const signature = await crypto.subtle.sign("HMAC", key, encoder.encode(payload));
-  return Array.from(new Uint8Array(signature))
-    .map((byte) => byte.toString(16).padStart(2, "0"))
-    .join("");
-}
-
-export async function createOAuthState() {
-  const payload = `${crypto.randomUUID()}.${Date.now() + STATE_TTL_MS}`;
-  return `${payload}.${await signState(payload)}`;
-}
-
-export async function verifyOAuthState(state) {
-  const parts = String(state ?? "").split(".");
-  if (parts.length !== 3) return false;
-  const [nonce, expires, signature] = parts;
-  if (!nonce || !/^\d+$/.test(expires) || Number(expires) < Date.now()) return false;
-  return (await signState(`${nonce}.${expires}`)) === signature;
-}
-
-export function mondayAuthorizeUrl(state) {
+export function mondayAuthorizeUrl({ state, codeChallenge }) {
   const params = new URLSearchParams({
     client_id: clientId(),
     redirect_uri: MONDAY_REDIRECT_URI,
     state,
+    code_challenge: codeChallenge,
+    code_challenge_method: "S256",
+    force_install_if_needed: "true",
   });
   return `${AUTHORIZE_URL}?${params.toString()}`;
 }
 
-export async function exchangeMondayCode(code) {
-  const response = await fetch(TOKEN_URL, {
+async function requestMondayToken(endpoint, fields) {
+  const response = await fetch(endpoint, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({
-      client_id: clientId(),
-      client_secret: clientSecret(),
-      code,
-      redirect_uri: MONDAY_REDIRECT_URI,
-    }),
+    body: JSON.stringify({ client_id: clientId(), client_secret: clientSecret(), ...fields }),
   });
-
   const payload = await response.json().catch(() => null);
   if (!response.ok || !payload?.access_token) {
-    throw new Error(
-      payload?.error_description ||
-        payload?.error ||
-        `Monday token exchange failed (${response.status})`,
-    );
+    throw mondayOAuthError(safeMondayErrorCode(payload?.error));
   }
   return payload;
+}
+
+export async function exchangeMondayCode(code, verifier, issuer) {
+  // OAuth 2.1 callbacks include iss; legacy callbacks do not. Never reuse a code
+  // against another endpoint after a failure: Monday codes are single-use.
+  return requestMondayToken(issuer ? TOKEN_URL : LEGACY_TOKEN_URL, {
+    grant_type: "authorization_code", code, redirect_uri: MONDAY_REDIRECT_URI,
+    ...(issuer ? { code_verifier: verifier } : {}),
+  });
+}
+
+function tokenFields(token) {
+  return {
+    access_token: token.access_token,
+    refresh_token: token.refresh_token ?? "",
+    expires_at: Number(token.expires_in) > 0
+      ? new Date(Date.now() + Number(token.expires_in) * 1000).toISOString() : "",
+  };
 }
 
 export async function fetchMondayAccount(accessToken) {
@@ -101,16 +85,19 @@ export async function loadMondayConnection(base44) {
 }
 
 export async function saveMondayConnection(base44, token, account, connectedBy) {
-  await base44.entities.MondayConnection.deleteMany({});
-  return base44.entities.MondayConnection.create({
-    access_token: token.access_token,
+  const existing = await loadMondayConnection(base44);
+  const data = {
+    ...tokenFields(token),
     scope: token.scope ?? "",
     account_id: String(account?.id ?? ""),
     account_name: account?.name ?? "",
     account_email: account?.email ?? "",
     connected_by: connectedBy ?? "",
     connected_at: new Date().toISOString(),
-  });
+  };
+  return existing
+    ? base44.entities.MondayConnection.update(existing.id, data)
+    : base44.entities.MondayConnection.create(data);
 }
 
 export async function clearMondayConnection(base44) {
@@ -120,7 +107,18 @@ export async function clearMondayConnection(base44) {
 // A stored OAuth connection wins; the personal token in Secrets stays as the fallback.
 export async function resolveMondayToken(base44) {
   const connection = await loadMondayConnection(base44);
-  if (connection?.access_token) return connection.access_token;
+  if (connection?.access_token) {
+    if (connection.refresh_token && connection.expires_at &&
+        Date.parse(connection.expires_at) <= Date.now() + 120000) {
+      const token = await requestMondayToken(TOKEN_URL, {
+        grant_type: "refresh_token", refresh_token: connection.refresh_token,
+      });
+      // Persist the rotated refresh token before making any Monday API calls.
+      await base44.entities.MondayConnection.update(connection.id, tokenFields(token));
+      return token.access_token;
+    }
+    return connection.access_token;
+  }
 
   const personal = String(secrets.get("MONDAY_API_TOKEN") ?? "")
     .replace(/^Bearer\s+/i, "")

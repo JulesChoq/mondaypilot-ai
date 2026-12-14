@@ -13,11 +13,16 @@ import { relativeTime } from "@/lib/format";
 
 export const Route = createFileRoute("/integrations")({
   ssr: false,
+  validateSearch: (search) => ({
+    ...(typeof search.monday === "string" ? { monday: search.monday.slice(0, 30) } : {}),
+    ...(typeof search.reason === "string" ? { reason: search.reason.slice(0, 80) } : {}),
+  }),
   head: () => ({ meta: [{ title: "Integrations · MondayPilot" }] }),
   component: Integrations,
 });
 
 function Integrations() {
+  const search = Route.useSearch();
   const status = useAuthedData(getIntegrationStatus);
   const holidays = useAuthedData(getHolidays);
   const monday = status.data;
@@ -53,7 +58,7 @@ function Integrations() {
             records so the dashboard and the analyst read the same source.
           </p>
           <div className="pt-1">
-            <MondayOAuthConnect />
+            <MondayOAuthConnect outcome={search.monday} reason={search.reason} onConnectionChange={status.reload} />
           </div>
           {monday?.mondayConfigured ? (
             <>

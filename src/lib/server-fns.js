@@ -18,6 +18,7 @@ import {
   mondayAuthorizeUrl,
 } from "@/lib/monday-oauth.server";
 import { statusTone, totalsByTone } from "@/lib/status";
+import { loadLatestOAuthAttempt } from "@/lib/monday-oauth-session.server";
 
 const pageItems = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
 
@@ -235,8 +236,13 @@ export const enableMondayWebhooks = createServerFn({ method: "POST" })
 export const getMondayConnection = createServerFn({ method: "GET" })
   .middleware([requireUser])
   .handler(async ({ context }) => {
-    const connection = await loadMondayConnection(context.getBase44().asServiceRole);
+    const service = context.getBase44().asServiceRole;
+    const [connection, attempt] = await Promise.all([
+      loadMondayConnection(service),
+      context.user?.role === "admin" ? loadLatestOAuthAttempt(service, context.user.id) : null,
+    ]);
     return {
+      attempt,
       oauthConfigured: isMondayOAuthConfigured(),
       redirectUri: MONDAY_REDIRECT_URI,
       connected: Boolean(connection),
@@ -256,7 +262,9 @@ export const startMondayOAuth = createServerFn({ method: "POST" })
         { status: 400 },
       );
     }
-    return { url: mondayAuthorizeUrl(await createOAuthState()) };
+    return {
+      url: mondayAuthorizeUrl(await createOAuthState(context.getBase44().asServiceRole, context.user.id)),
+    };
   });
 
 export const disconnectMonday = createServerFn({ method: "POST" })

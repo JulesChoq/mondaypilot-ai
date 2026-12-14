@@ -1,0 +1,70 @@
+{
+  "name": "MondayOAuthSession",
+  "type": "object",
+  "properties": {
+    "state_hash": {
+      "type": "string",
+      "description": "SHA-256 of the random OAuth state, never the state itself"
+    },
+    "code_verifier": {
+      "type": "string",
+      "description": "Server-only PKCE verifier for this authorization attempt"
+    },
+    "initiated_by": {
+      "type": "string",
+      "description": "App administrator who started this connection"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "exchanging",
+        "connected",
+        "error"
+      ],
+      "enumColors": [
+        "gray",
+        "blue",
+        "green",
+        "red"
+      ],
+      "default": "pending"
+    },
+    "failure_code": {
+      "type": "string",
+      "description": "Safe error code, with no tokens or authorization codes"
+    }
+  },
+  "required": [
+    "state_hash",
+    "initiated_by",
+    "expires_at",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
