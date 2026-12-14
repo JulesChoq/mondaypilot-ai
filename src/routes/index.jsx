@@ -46,8 +46,8 @@ function Dashboard() {
           <h1 className="mt-2 font-display text-[32px] leading-[1.05] tracking-tight sm:text-[42px]">
             Company Portfolio Dashboard
           </h1>
-          <p className="mt-2 max-w-md text-[13px] leading-relaxed text-muted-foreground">
-            Every Monday board, its projects and tasks — in one calm place.
+          <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-muted-foreground">
+            One place to see all your ongoing projects and stay on top of it all.
           </p>
         </div>
         {data?.configured ? <SyncButton onSynced={reload} lastSync={data?.lastSync} /> : null}
