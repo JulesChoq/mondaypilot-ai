@@ -99,10 +99,20 @@ export const getDashboard = createServerFn({ method: "GET" })
 
     const boards = pageItems(boardPage).map((board) => {
       const items = itemsByBoard.get(board.monday_board_id) ?? [];
+      const preview = [...items]
+        .sort((a, b) => Number(statusTone(a.status_label || "") === "done") - Number(statusTone(b.status_label || "") === "done"))
+        .slice(0, 4)
+        .map((item) => ({
+          id: item.id,
+          name: item.name,
+          status: item.status_label || "",
+          due: item.due_date || "",
+        }));
       return {
         ...board,
         health: boardHealth(items),
         holidays: boardHolidayClashes(items, calendar),
+        items: preview,
       };
     });
 
