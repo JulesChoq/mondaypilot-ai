@@ -1,0 +1,89 @@
+{
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 8 * * *",
+      "one_time_date": null,
+      "timezone": "UTC",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "name": "Daily Portfolio Digest",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "daily_portfolio_digest",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "collect_digest": {
+          "call": "invoke_server_route",
+          "with": {
+            "path": "/api/digest-summary",
+            "method": "POST",
+            "body": {}
+          },
+          "then": "check_has_work",
+          "x-base44": {
+            "title": "Collect portfolio figures",
+            "description": "Stuck, overdue and due-soon counts"
+          }
+        }
+      },
+      {
+        "check_has_work": {
+          "switch": [
+            {
+              "when": "${ .collect_digest.total > 0 }",
+              "then": "send_digest",
+              "x-base44": {
+                "title": "Boards have synced work"
+              }
+            },
+            {
+              "when": "${ true }",
+              "then": "end"
+            }
+          ]
+        }
+      },
+      {
+        "send_digest": {
+          "call": "send_email",
+          "with": {
+            "template_name": "DailyDigest",
+            "to": "julochoq@gmail.com",
+            "description": "Morning summary of stuck, overdue and due-soon work across all boards",
+            "variables": {
+              "date_label": "${ .collect_digest.date_label }",
+              "headline": "${ .collect_digest.headline }",
+              "stuck": "${ .collect_digest.stuck }",
+              "overdue": "${ .collect_digest.overdue }",
+              "due_soon": "${ .collect_digest.due_soon }",
+              "completion": "${ .collect_digest.completion }",
+              "attention": "${ .collect_digest.attention }",
+              "boards_line": "${ .collect_digest.boards_line }",
+              "score": "${ .collect_digest.score }",
+              "score_label": "${ .collect_digest.score_label }"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Send morning digest"
+          }
+        }
+      }
+    ]
+  },
+  "description": "Every morning at 8am UTC, emails a summary of stuck, overdue and due-soon work across every Monday board."
+}

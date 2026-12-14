@@ -1,0 +1,65 @@
+{
+  "name": "StuckAlert",
+  "type": "object",
+  "properties": {
+    "monday_item_id": {
+      "type": "string",
+      "description": "Monday item id already alerted on"
+    },
+    "board_id": {
+      "type": "string",
+      "description": "Monday board id the item belongs to"
+    },
+    "item_name": {
+      "type": "string",
+      "description": "Item name at the time of the alert"
+    },
+    "board_name": {
+      "type": "string",
+      "description": "Board name at the time of the alert"
+    },
+    "status_label": {
+      "type": "string",
+      "description": "Stuck status label that triggered the alert"
+    },
+    "alerted_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the alert was sent"
+    }
+  },
+  "required": [
+    "monday_item_id"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

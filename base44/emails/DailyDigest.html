@@ -1,0 +1,91 @@
+<mjml>
+  <mj-head>
+    <mj-title>Your portfolio digest · {{date_label}}</mj-title>
+    <mj-preview>{{headline}}</mj-preview>
+    <mj-attributes>
+      <mj-all font-family="Inter, Helvetica, Arial, sans-serif" />
+      <mj-section background-color="#090a0b" padding="0 36px" />
+      <mj-text color="#f4f3f1" font-size="15px" line-height="1.6" padding="0" />
+      <mj-button background-color="#c8f745" color="#0e0f11" border-radius="12px" font-weight="700" inner-padding="14px 28px" align="left" />
+      <mj-divider border-color="#242529" />
+    </mj-attributes>
+  </mj-head>
+  <mj-body background-color="#090a0b">
+    <mj-section background-color="#c8f745" padding="18px 36px">
+      <mj-column>
+        <mj-image src="https://media.base44.com/images/public/6b1afb5649a12c2e8ea58992/faf63ce16fec2dd017dddfdea5802559_logo.png" width="36px" align="left" alt="MondayPilot AI" padding="0 0 8px 0" />
+        <mj-text color="#0e0f11" font-size="14px" font-weight="700" padding="0">MondayPilot AI</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="36px 36px 4px">
+      <mj-column>
+        <mj-text color="#93979f" font-size="11px" letter-spacing="0.14em" padding="0 0 12px 0">
+          <span style="text-transform: uppercase;">{{date_label}}</span>
+        </mj-text>
+        <mj-text font-size="30px" font-weight="700" line-height="1.15" padding="0 0 12px 0">Your portfolio, at a glance</mj-text>
+        <mj-text color="#93979f" font-size="14px" padding="0">{{headline}}</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="24px 36px 4px">
+      <mj-column width="25%" background-color="#101113" border="1px solid #242529" border-radius="12px" padding="16px">
+        <mj-text color="#e2445c" font-size="24px" font-weight="700" padding="0">{{stuck}}</mj-text>
+        <mj-text color="#93979f" font-size="11px" letter-spacing="0.1em" padding="6px 0 0 0">
+          <span style="text-transform: uppercase;">Stuck</span>
+        </mj-text>
+      </mj-column>
+      <mj-column width="25%" background-color="#101113" border="1px solid #242529" border-radius="12px" padding="16px">
+        <mj-text color="#fdab3d" font-size="24px" font-weight="700" padding="0">{{overdue}}</mj-text>
+        <mj-text color="#93979f" font-size="11px" letter-spacing="0.1em" padding="6px 0 0 0">
+          <span style="text-transform: uppercase;">Overdue</span>
+        </mj-text>
+      </mj-column>
+      <mj-column width="25%" background-color="#101113" border="1px solid #242529" border-radius="12px" padding="16px">
+        <mj-text color="#a25ddc" font-size="24px" font-weight="700" padding="0">{{due_soon}}</mj-text>
+        <mj-text color="#93979f" font-size="11px" letter-spacing="0.1em" padding="6px 0 0 0">
+          <span style="text-transform: uppercase;">Due in 7 days</span>
+        </mj-text>
+      </mj-column>
+      <mj-column width="25%" background-color="#101113" border="1px solid #242529" border-radius="12px" padding="16px">
+        <mj-text color="#00c875" font-size="24px" font-weight="700" padding="0">{{completion}}%</mj-text>
+        <mj-text color="#93979f" font-size="11px" letter-spacing="0.1em" padding="6px 0 0 0">
+          <span style="text-transform: uppercase;">Complete</span>
+        </mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="20px 36px 0">
+      <mj-column background-color="#101113" border="1px solid #242529" border-radius="12px" padding="18px 20px">
+        <mj-text color="#93979f" font-size="11px" letter-spacing="0.12em" padding="0 0 10px 0">
+          <span style="text-transform: uppercase;">Needs attention</span>
+        </mj-text>
+        <mj-text font-size="14px" padding="0">{{attention}}</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="16px 36px 0">
+      <mj-column background-color="#101113" border="1px solid #242529" border-radius="12px" padding="18px 20px">
+        <mj-text color="#93979f" font-size="11px" letter-spacing="0.12em" padding="0 0 10px 0">
+          <span style="text-transform: uppercase;">Board progress</span>
+        </mj-text>
+        <mj-text font-size="14px" padding="0">{{boards_line}}</mj-text>
+        <mj-text color="#93979f" font-size="13px" padding="12px 0 0 0">Portfolio score {{score}}, {{score_label}}</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="26px 36px 8px">
+      <mj-column>
+        <mj-button href="https://pilot-monday-flow.base44.app/">Open the dashboard</mj-button>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="20px 36px 40px">
+      <mj-column>
+        <mj-divider padding="0 0 16px 0" />
+        <mj-text color="#93979f" font-size="11px" padding="0">You get this digest because you run the MondayPilot workspace.</mj-text>
+        <mj-text color="#93979f" font-size="11px" padding="8px 0 0 0">Prefer fewer emails? <a href="{{unsubscribe_url}}" style="color:#c8f745; text-decoration:none;">Unsubscribe</a></mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

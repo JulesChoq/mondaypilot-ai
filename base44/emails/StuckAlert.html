@@ -1,0 +1,57 @@
+<mjml>
+  <mj-head>
+    <mj-title>Work just got stuck: {{count_label}}</mj-title>
+    <mj-preview>{{count_label}} moved into a stuck status on your Monday boards.</mj-preview>
+    <mj-attributes>
+      <mj-all font-family="Inter, Helvetica, Arial, sans-serif" />
+      <mj-section background-color="#090a0b" padding="0 36px" />
+      <mj-text color="#f4f3f1" font-size="15px" line-height="1.6" padding="0" />
+      <mj-button background-color="#c8f745" color="#0e0f11" border-radius="12px" font-weight="700" inner-padding="14px 28px" align="left" />
+    </mj-attributes>
+  </mj-head>
+  <mj-body background-color="#090a0b">
+    <mj-section background-color="#c8f745" padding="18px 36px">
+      <mj-column>
+        <mj-image src="https://media.base44.com/images/public/6b1afb5649a12c2e8ea58992/faf63ce16fec2dd017dddfdea5802559_logo.png" width="36px" align="left" alt="MondayPilot AI" padding="0 0 8px 0" />
+        <mj-text color="#0e0f11" font-size="14px" font-weight="700" padding="0">MondayPilot AI</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="36px 36px 4px">
+      <mj-column>
+        <mj-text color="#e2445c" font-size="11px" letter-spacing="0.14em" padding="0 0 12px 0">
+          <span style="text-transform: uppercase;">Stuck alert</span>
+        </mj-text>
+        <mj-text font-size="30px" font-weight="700" line-height="1.15" padding="0 0 12px 0">Work just got stuck</mj-text>
+        <mj-text color="#93979f" font-size="14px" padding="0">{{count_label}} moved into a stuck status since the last check.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="22px 36px 0">
+      <mj-column background-color="#101113" border="1px solid #242529" border-radius="12px" padding="18px 20px">
+        <mj-text color="#93979f" font-size="11px" letter-spacing="0.12em" padding="0 0 10px 0">
+          <span style="text-transform: uppercase;">Blocked now</span>
+        </mj-text>
+        <mj-text font-size="14px" padding="0">{{items_list}}</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="18px 36px 0">
+      <mj-column>
+        <mj-text color="#93979f" font-size="13px" padding="0">Open the board, clear the blocker, or move the due date so the portfolio stays honest.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="24px 36px 8px">
+      <mj-column>
+        <mj-button href="https://pilot-monday-flow.base44.app/">Review the boards</mj-button>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="16px 36px 40px">
+      <mj-column>
+        <mj-text color="#93979f" font-size="11px" padding="0">You get this alert because you run the MondayPilot workspace.</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

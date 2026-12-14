@@ -1,0 +1,82 @@
+{
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "*/15 * * * *",
+      "one_time_date": null,
+      "timezone": "UTC",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "name": "Stuck Work Alert",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "stuck_work_alert",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "scan_stuck": {
+          "call": "invoke_server_route",
+          "with": {
+            "path": "/api/stuck-alert",
+            "method": "POST",
+            "body": {}
+          },
+          "then": "check_new_stuck",
+          "x-base44": {
+            "title": "Scan for newly stuck work",
+            "description": "Compares stuck items with ones already alerted"
+          }
+        }
+      },
+      {
+        "check_new_stuck": {
+          "switch": [
+            {
+              "when": "${ .scan_stuck.count > 0 }",
+              "then": "send_alert",
+              "x-base44": {
+                "title": "New stuck items found"
+              }
+            },
+            {
+              "when": "${ true }",
+              "then": "end"
+            }
+          ]
+        }
+      },
+      {
+        "send_alert": {
+          "call": "send_email",
+          "with": {
+            "template_name": "StuckAlert",
+            "to": "julochoq@gmail.com",
+            "category": "transactional",
+            "description": "Names the tasks that just moved into a stuck status",
+            "variables": {
+              "count_label": "${ .scan_stuck.count_label }",
+              "items_list": "${ .scan_stuck.items_list }"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Send stuck alert"
+          }
+        }
+      }
+    ]
+  },
+  "description": "Checks every 15 minutes for tasks that newly moved into a stuck status and emails the workspace owner about them."
+}
