@@ -99,22 +99,38 @@ export const getDashboard = createServerFn({ method: "GET" })
 
     const boards = pageItems(boardPage).map((board) => {
       const items = itemsByBoard.get(board.monday_board_id) ?? [];
-      const preview = [...items]
-        .sort((a, b) => Number(statusTone(a.status_label || "") === "done") - Number(statusTone(b.status_label || "") === "done"))
-        .slice(0, 4)
-        .map((item) => ({
-          id: item.id,
-          name: item.name,
-          status: item.status_label || "",
-          due: item.due_date || "",
-        }));
       return {
         ...board,
         health: boardHealth(items),
         holidays: boardHolidayClashes(items, calendar),
-        items: preview,
       };
     });
+
+    const holidayItems = pageItems(healthPage)
+      .filter((item) => {
+        const due = String(item.due_date ?? "").slice(0, 10);
+        return (
+          isDay(due) &&
+          due >= calendar.today &&
+          statusTone(item.status_label || "") !== "done" &&
+          Boolean(calendar.byDate?.[due])
+        );
+      })
+      .sort((a, b) => String(a.due_date).localeCompare(String(b.due_date)))
+      .slice(0, 12)
+      .map((item) => {
+        const due = String(item.due_date).slice(0, 10);
+        return {
+          id: item.id,
+          name: item.name,
+          board_name: item.board_name || "",
+          status: item.status_label || "",
+          owner: item.owner_name || "",
+          due,
+          holiday_name: calendar.byDate[due].name,
+          holiday_countries: calendar.byDate[due].countries,
+        };
+      });
 
     const scored = boards.filter((board) => board.health.total > 0);
     const score = scored.length
@@ -124,6 +140,7 @@ export const getDashboard = createServerFn({ method: "GET" })
     return {
       configured: isMondayConfigured(),
       boards,
+      holidayItems,
       recentItems: pageItems(itemPage),
       lastSync: pageItems(syncPage)[0] ?? null,
       kpis: { ...totalsByTone(boards), score, scoreLabel: healthLabel(score) },

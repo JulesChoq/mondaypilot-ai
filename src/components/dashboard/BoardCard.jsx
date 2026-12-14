@@ -1,13 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, CalendarDays } from "lucide-react";
 import StatusBar from "./StatusBar";
-import { SCORE_COLORS, TONE_COLORS, statusTone } from "@/lib/status";
+import { SCORE_COLORS } from "@/lib/status";
 import { shortDate } from "@/lib/format";
 
 export default function BoardCard({ board }) {
   const total = board.statuses.reduce((sum, s) => sum + s.count, 0);
   const holidays = board.holidays ?? [];
-  const items = board.items ?? [];
   const scoreColor = SCORE_COLORS[board.healthLabel] ?? "#8b93a1";
   return (
     <Link
@@ -50,25 +49,6 @@ export default function BoardCard({ board }) {
           </span>
         ))}
       </div>
-
-      {items.length > 0 ? (
-        <ul className="mt-4 space-y-1.5 border-t border-border/50 pt-3">
-          {items.map((item) => (
-            <li key={item.id} className="flex items-center gap-2 text-[11.5px]">
-              <span
-                className="h-1.5 w-1.5 shrink-0 rounded-full"
-                style={{ background: TONE_COLORS[statusTone(item.status)] }}
-              />
-              <span className="truncate text-foreground/80">{item.name}</span>
-              {item.due ? (
-                <span className="ml-auto shrink-0 font-mono text-[10px] text-muted-foreground">
-                  {shortDate(item.due)}
-                </span>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      ) : null}
 
       {holidays.length > 0 ? (
         <div className="mt-4 space-y-1.5 border-t border-border/50 pt-3">

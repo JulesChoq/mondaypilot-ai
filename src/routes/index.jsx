@@ -3,6 +3,7 @@ import AppShell from "@/components/shell/AppShell";
 import StatCard from "@/components/dashboard/StatCard";
 import BoardCard from "@/components/dashboard/BoardCard";
 import RecentItems from "@/components/dashboard/RecentItems";
+import HolidayTasks from "@/components/dashboard/HolidayTasks";
 import AssistantTeaser from "@/components/dashboard/AssistantTeaser";
 import SyncButton from "@/components/dashboard/SyncButton";
 import SetupNotice from "@/components/dashboard/SetupNotice";
@@ -121,6 +122,12 @@ function Dashboard() {
               <AssistantTeaser />
             </aside>
           </div>
+
+          {data?.holidayItems?.length ? (
+            <div className="mt-4">
+              <HolidayTasks items={data.holidayItems} />
+            </div>
+          ) : null}
 
           <div className="mt-4">
             <RecentItems items={data?.recentItems ?? []} />
