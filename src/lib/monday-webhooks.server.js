@@ -1,12 +1,10 @@
-import { secrets } from "base44:runtime";
 import { mondayGraphql, syncMondayBoards } from "@/lib/monday.server";
 
 // Incoming webhooks must reach the published app, not the dev preview.
 const WEBHOOK_BASE = "https://pilot-monday-flow.base44.app";
 const WEBHOOK_PATH = "/api/public-routes/monday-sync";
 // Shared secret carried in the URL Monday posts to; Monday does not sign its payloads.
-// Kept in the app's Secrets as MONDAY_WEBHOOK_KEY so it never lives in the code.
-const webhookKey = () => String(secrets.get("MONDAY_WEBHOOK_KEY") ?? "");
+const WEBHOOK_KEY = "mp-wh-7f3a9c14d62b4e80";
 
 export const WEBHOOK_EVENTS = [
   "create_item",
@@ -34,17 +32,12 @@ const BOARD_IDS_QUERY = `query MondayPilotBoardIds {
 const pageItems = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
 
 export function isWebhookKey(value) {
-  const key = webhookKey();
-  return Boolean(key) && String(value ?? "") === key;
+  return String(value ?? "") === WEBHOOK_KEY;
 }
 
-const webhookUrl = () => `${WEBHOOK_BASE}${WEBHOOK_PATH}?key=${encodeURIComponent(webhookKey())}`;
+const webhookUrl = () => `${WEBHOOK_BASE}${WEBHOOK_PATH}?key=${WEBHOOK_KEY}`;
 
 export async function registerMondayWebhooks(base44) {
-  if (!webhookKey()) {
-    throw new Error("MONDAY_WEBHOOK_KEY is not set in the app's Secrets.");
-  }
-
   const data = await mondayGraphql(BOARD_IDS_QUERY);
   const boardIds = (data?.boards ?? []).map((board) => String(board.id));
 
