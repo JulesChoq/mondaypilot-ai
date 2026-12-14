@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { waitUntil } from "base44:runtime";
 import { isWebhookKey, runWebhookSync } from "@/lib/monday-webhooks.server";
 
+// Monday calls this from its own servers, so there is no signed-in user: the shared key in the
+// callback URL (read from the secret store) is the credential. Anything else gets a 401.
 export const Route = createFileRoute("/api/public-routes/monday-sync")({
   server: {
     handlers: {

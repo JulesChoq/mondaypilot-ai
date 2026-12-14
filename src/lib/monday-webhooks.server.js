@@ -1,10 +1,12 @@
+import { secrets } from "base44:runtime";
 import { mondayGraphql, syncMondayBoards } from "@/lib/monday.server";
 
 // Incoming webhooks must reach the published app, not the dev preview.
 const WEBHOOK_BASE = "https://pilot-monday-flow.base44.app";
 const WEBHOOK_PATH = "/api/public-routes/monday-sync";
-// Shared secret carried in the URL Monday posts to; Monday does not sign its payloads.
-const WEBHOOK_KEY = "mp-wh-7f3a9c14d62b4e80";
+// Monday does not sign its payloads, so the URL carries a shared key. It is read from the
+// secret store, never from the source, so the endpoint cannot be driven by guesswork.
+const webhookKey = () => String(secrets.get("MONDAY_WEBHOOK_KEY") ?? "").trim();
 
 export const WEBHOOK_EVENTS = [
   "create_item",
@@ -32,12 +34,18 @@ const BOARD_IDS_QUERY = `query MondayPilotBoardIds {
 const pageItems = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
 
 export function isWebhookKey(value) {
-  return String(value ?? "") === WEBHOOK_KEY;
+  const key = webhookKey();
+  return key.length > 0 && String(value ?? "") === key;
 }
 
-const webhookUrl = () => `${WEBHOOK_BASE}${WEBHOOK_PATH}?key=${WEBHOOK_KEY}`;
+const webhookUrl = () => {
+  const key = webhookKey();
+  if (!key) throw new Error("Monday webhook key is not configured");
+  return `${WEBHOOK_BASE}${WEBHOOK_PATH}?key=${encodeURIComponent(key)}`;
+};
 
 export async function registerMondayWebhooks(base44) {
+  const url = webhookUrl();
   const data = await mondayGraphql(base44, BOARD_IDS_QUERY);
   const boardIds = (data?.boards ?? []).map((board) => String(board.id));
 
@@ -64,7 +72,7 @@ export async function registerMondayWebhooks(base44) {
             CREATE_WEBHOOK,
             {
               boardId: String(boardId),
-              url: webhookUrl(),
+              url,
               event,
             },
           );
