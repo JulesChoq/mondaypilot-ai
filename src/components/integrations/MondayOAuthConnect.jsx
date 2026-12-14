@@ -104,7 +104,10 @@ export default function MondayOAuthConnect() {
           ? "Sign in once and the app keeps its own Monday access, separate from any personal token."
           : "Create an app in Monday (Developers → My Apps), add the redirect URL below, then save its client ID and secret in Secrets as MONDAY_CLIENT_ID and MONDAY_CLIENT_SECRET."}
       </p>
-      {!status.oauthConfigured ? (
+      <div className="space-y-1">
+        <p className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+          Redirect URL to register in Monday
+        </p>
         <div className="flex items-center gap-2">
           <code className="min-w-0 flex-1 truncate rounded-md border border-border/70 bg-card/70 px-2 py-1.5 font-mono text-[10px] text-foreground/80">
             {status.redirectUri}
@@ -118,7 +121,7 @@ export default function MondayOAuthConnect() {
             {copied ? "Copied" : "Copy"}
           </button>
         </div>
-      ) : null}
+      </div>
       {status.oauthConfigured && status.canManage ? (
         <button
           type="button"
