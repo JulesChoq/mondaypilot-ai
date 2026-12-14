@@ -31,6 +31,6 @@ export async function loadLatestOAuthAttempt(base44, userId) {
   const page = await base44.entities.MondayOAuthSession.filter({ initiated_by: userId }, { sort: "-created_date", limit: 1 });
   const record = items(page)[0];
   if (!record) return null;
-  const expired = record.status === "pending" && Date.parse(record.expires_at) <= Date.now();
+  const expired = ["pending", "exchanging"].includes(record.status) && Date.parse(record.expires_at) <= Date.now();
   return { status: expired ? "error" : record.status, failureCode: expired ? "expired_state" : record.failure_code };
 }

@@ -11,7 +11,7 @@ const messages = {
   unexpected_issuer: "The authorization response was not issued by the expected Monday sign-in service.",
   token_exchange_failed: "Monday could not complete the access-token exchange. Start a fresh connection.",
   save_failed: "Monday approved access, but the app could not save the connection. Start a fresh connection.",
-  in_progress: "This connection is already being completed. Return to the original Integrations tab.",
+  in_progress: "This connection is already being completed. Return to the original Integrations tab once Monday finishes.",
   authorization_failed: "Monday did not approve the connection. Check the app's installation and permissions in Monday.",
 };
 
@@ -23,6 +23,6 @@ export function mondayOAuthError(code) {
   return Object.assign(new Error(mondayOAuthMessage(code)), { oauthCode: code });
 }
 
-export function safeMondayErrorCode(code) {
-  return Object.hasOwn(messages, code) ? code : "token_exchange_failed";
+export function safeMondayErrorCode(code, fallback = "token_exchange_failed") {
+  return Object.hasOwn(messages, code) ? code : fallback;
 }

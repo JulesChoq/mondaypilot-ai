@@ -64,9 +64,9 @@ export const requireUserRoute = createMiddleware({ type: "request" }).server(asy
 // `verify({ request, context })` checks a signature, shared secret or signed token on a copy of
 // the request (the body stays readable) and returns the verified caller, or null for a 401:
 //   server: { middleware: [verifyCaller(verifyStripeSignature)], handlers }  // handlers read context.caller
-export const verifyCaller = (verify) =>
+export const verifyCaller = (verify, onUnauthorized) =>
   createMiddleware({ type: "request" }).server(async ({ next, request, context }) => {
     const caller = await verify({ request: request.clone(), context });
-    if (!caller) return Response.json({ error: "Unauthorized" }, { status: 401 });
+    if (!caller) return onUnauthorized ? onUnauthorized() : Response.json({ error: "Unauthorized" }, { status: 401 });
     return next({ context: { caller } });
   });
