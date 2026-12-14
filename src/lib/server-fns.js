@@ -13,6 +13,14 @@ import { statusTone, totalsByTone } from "@/lib/status";
 
 const pageItems = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
 
+// Writes to Board, MondayItem, SyncLog and DailyBrief are admin-only in the entity rules,
+// so anything that performs them with the service role must be admin-only too.
+function requireAdmin(context) {
+  if (context.user?.role !== "admin") {
+    throw Object.assign(new Error("Admin access required"), { status: 403 });
+  }
+}
+
 const isDay = (value) => /^\d{4}-\d{2}-\d{2}$/.test(String(value ?? "").slice(0, 10));
 
 const healthLabel = (score) => (score >= 85 ? "Healthy" : score >= 65 ? "Watch" : "At risk");
@@ -136,6 +144,7 @@ export const getDashboard = createServerFn({ method: "GET" })
 export const generateDailyBrief = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .handler(async ({ context }) => {
+    requireAdmin(context);
     try {
       return await generateBrief(context.getBase44().asServiceRole);
     } catch {
@@ -172,6 +181,7 @@ export const getBoardDetail = createServerFn({ method: "GET" })
 export const syncMondayNow = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .handler(async ({ context }) => {
+    requireAdmin(context);
     const base44 = context.getBase44();
     try {
       const result = await syncMondayBoards(base44.asServiceRole);
@@ -209,9 +219,7 @@ export const getMondayWebhookStatus = createServerFn({ method: "GET" })
 export const enableMondayWebhooks = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .handler(({ context }) => {
-    if (context.user?.role !== "admin") {
-      throw Object.assign(new Error("Forbidden"), { status: 403 });
-    }
+    requireAdmin(context);
     return registerMondayWebhooks(context.getBase44().asServiceRole);
   });
 

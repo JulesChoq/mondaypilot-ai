@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { RefreshCw, Sunrise } from "lucide-react";
 import { generateDailyBrief } from "@/lib/server-fns";
+import { useAuth } from "@/lib/AuthContext";
 import { relativeTime } from "@/lib/format";
 
 const MAX_AGE_MS = 8 * 60 * 60 * 1000;
@@ -16,6 +17,8 @@ const normaliseActions = (actions = []) =>
   );
 
 export default function DailyBriefCard({ brief: initialBrief }) {
+  const { user, isLoadingAuth } = useAuth();
+  const isAdmin = user?.role === "admin";
   const [brief, setBrief] = useState(initialBrief ?? null);
   const [busy, setBusy] = useState(false);
   const requested = useRef(false);
@@ -25,19 +28,22 @@ export default function DailyBriefCard({ brief: initialBrief }) {
     try {
       const next = await generateDailyBrief();
       if (next) setBrief(next);
+    } catch {
+      /* rewriting the shared brief is admin-only */
     } finally {
       setBusy(false);
     }
   }, []);
 
   useEffect(() => {
+    if (isLoadingAuth || !isAdmin) return;
     if (requested.current) return;
     if (!brief || isStale(brief)) {
       requested.current = true;
       generate();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [isLoadingAuth, isAdmin]);
 
   const actions = normaliseActions(brief?.actions);
 
@@ -54,15 +60,17 @@ export default function DailyBriefCard({ brief: initialBrief }) {
           <span className="font-mono text-[10px] tracking-tight text-muted-foreground">
             {brief?.generated_at ? `generated ${relativeTime(brief.generated_at)}` : busy ? "writing…" : "not written yet"}
           </span>
-          <button
-            type="button"
-            onClick={generate}
-            disabled={busy}
-            aria-label="Rewrite the brief"
-            className="flex h-7 w-7 items-center justify-center rounded-full border border-border/70 text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary disabled:opacity-50"
-          >
-            <RefreshCw className={`h-3 w-3 ${busy ? "animate-spin" : ""}`} strokeWidth={2} />
-          </button>
+          {isAdmin ? (
+            <button
+              type="button"
+              onClick={generate}
+              disabled={busy}
+              aria-label="Rewrite the brief"
+              className="flex h-7 w-7 items-center justify-center rounded-full border border-border/70 text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary disabled:opacity-50"
+            >
+              <RefreshCw className={`h-3 w-3 ${busy ? "animate-spin" : ""}`} strokeWidth={2} />
+            </button>
+          ) : null}
         </div>
       </div>
 
