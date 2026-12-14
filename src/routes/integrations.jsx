@@ -5,6 +5,7 @@ import IntegrationCard from "@/components/integrations/IntegrationCard";
 import SsoCallback from "@/components/integrations/SsoCallback";
 import WhatsAppConnect from "@/components/assistant/WhatsAppConnect";
 import SyncButton from "@/components/dashboard/SyncButton";
+import MondayLiveSync from "@/components/integrations/MondayLiveSync";
 import useAuthedData from "@/lib/useAuthedData";
 import { getHolidays, getIntegrationStatus } from "@/lib/server-fns";
 import { relativeTime } from "@/lib/format";
@@ -48,9 +49,12 @@ function Integrations() {
             records so the dashboard and the analyst read the same source.
           </p>
           {monday?.mondayConfigured ? (
-            <div className="pt-1">
-              <SyncButton onSynced={status.reload} lastSync={monday.lastSync} />
-            </div>
+            <>
+              <div className="pt-1">
+                <SyncButton onSynced={status.reload} lastSync={monday.lastSync} />
+              </div>
+              <MondayLiveSync />
+            </>
           ) : null}
         </IntegrationCard>
 

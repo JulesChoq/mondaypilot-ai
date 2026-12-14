@@ -38,7 +38,7 @@ export function isMondayConfigured() {
   return Boolean(secrets.get("MONDAY_API_TOKEN"));
 }
 
-async function mondayRequest(query) {
+export async function mondayGraphql(query, variables) {
   const token = String(secrets.get("MONDAY_API_TOKEN") ?? "")
     .replace(/^Bearer\s+/i, "")
     .trim();
@@ -53,7 +53,7 @@ async function mondayRequest(query) {
       Authorization: token,
       "API-Version": MONDAY_API_VERSION,
     },
-    body: JSON.stringify({ query }),
+    body: JSON.stringify(variables ? { query, variables } : { query }),
   });
 
   const payload = await response.json().catch(() => null);
@@ -113,7 +113,7 @@ function buildItemRow(board, item, columns) {
 const pageItems = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
 
 export async function syncMondayBoards(base44) {
-  const data = await mondayRequest(BOARDS_QUERY);
+  const data = await mondayGraphql(BOARDS_QUERY);
   const boards = Array.isArray(data?.boards) ? data.boards : [];
 
   const existing = new Map(

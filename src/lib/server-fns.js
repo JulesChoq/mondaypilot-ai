@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/auth-middleware";
 import { isMondayConfigured, syncMondayBoards } from "@/lib/monday.server";
 import { loadHolidayCalendar, loadHolidayOverlap } from "@/lib/holidays.server";
 import { generateBrief, loadLatestBrief } from "@/lib/daily-brief.server";
+import { loadMondayWebhookStatus, registerMondayWebhooks } from "@/lib/monday-webhooks.server";
 import { statusTone, totalsByTone } from "@/lib/status";
 
 const pageItems = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
@@ -191,6 +192,19 @@ export const getHolidays = createServerFn({ method: "GET" })
       await base44.entities.MondayItem.filter({}, { sort: "due_date", limit: 400 }),
     );
     return loadHolidayOverlap(items);
+  });
+
+export const getMondayWebhookStatus = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .handler(({ context }) => loadMondayWebhookStatus(context.getBase44()));
+
+export const enableMondayWebhooks = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .handler(({ context }) => {
+    if (context.user?.role !== "admin") {
+      throw Object.assign(new Error("Forbidden"), { status: 403 });
+    }
+    return registerMondayWebhooks(context.getBase44().asServiceRole);
   });
 
 export const getIntegrationStatus = createServerFn({ method: "GET" })
