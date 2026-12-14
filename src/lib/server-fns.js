@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
 import { isMondayConfigured, syncMondayBoards } from "@/lib/monday.server";
-import { loadHolidayOverlap } from "@/lib/holidays.server";
+import { loadHolidayCalendar, loadHolidayOverlap } from "@/lib/holidays.server";
 import { statusTone, totalsByTone } from "@/lib/status";
 
 const pageItems = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
@@ -53,15 +53,41 @@ function boardHealth(items = []) {
   };
 }
 
+function boardHolidayClashes(items = [], calendar) {
+  if (!calendar?.ok) return [];
+
+  const clashes = new Map();
+  for (const item of items) {
+    const due = String(item.due_date ?? "").slice(0, 10);
+    if (!isDay(due) || due < calendar.today) continue;
+    if (statusTone(item.status_label || "") === "done") continue;
+
+    const holiday = calendar.byDate[due];
+    if (!holiday) continue;
+
+    const entry = clashes.get(due) ?? {
+      date: due,
+      name: holiday.name,
+      countries: holiday.countries,
+      count: 0,
+    };
+    entry.count += 1;
+    clashes.set(due, entry);
+  }
+
+  return [...clashes.values()].sort((a, b) => a.date.localeCompare(b.date));
+}
+
 export const getDashboard = createServerFn({ method: "GET" })
   .middleware([requireUser])
   .handler(async ({ context }) => {
     const base44 = context.getBase44();
-    const [boardPage, itemPage, syncPage, healthPage] = await Promise.all([
+    const [boardPage, itemPage, syncPage, healthPage, calendar] = await Promise.all([
       base44.entities.Board.filter({}, { sort: "-item_count", limit: 40 }),
       base44.entities.MondayItem.filter({}, { sort: "-monday_updated_at", limit: 8 }),
       base44.entities.SyncLog.filter({}, { sort: "-created_date", limit: 1 }),
       base44.entities.MondayItem.filter({}, { sort: "due_date", limit: 500 }),
+      loadHolidayCalendar(),
     ]);
 
     const itemsByBoard = new Map();
@@ -71,10 +97,14 @@ export const getDashboard = createServerFn({ method: "GET" })
       itemsByBoard.set(item.board_id, list);
     }
 
-    const boards = pageItems(boardPage).map((board) => ({
-      ...board,
-      health: boardHealth(itemsByBoard.get(board.monday_board_id) ?? []),
-    }));
+    const boards = pageItems(boardPage).map((board) => {
+      const items = itemsByBoard.get(board.monday_board_id) ?? [];
+      return {
+        ...board,
+        health: boardHealth(items),
+        holidays: boardHolidayClashes(items, calendar),
+      };
+    });
 
     const scored = boards.filter((board) => board.health.total > 0);
     const score = scored.length

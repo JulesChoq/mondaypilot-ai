@@ -1,10 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, CalendarDays } from "lucide-react";
 import StatusBar from "./StatusBar";
 import { SCORE_COLORS } from "@/lib/status";
+import { shortDate } from "@/lib/format";
 
 export default function BoardCard({ board }) {
   const total = board.statuses.reduce((sum, s) => sum + s.count, 0);
+  const holidays = board.holidays ?? [];
   const scoreColor = SCORE_COLORS[board.healthLabel] ?? "#8b93a1";
   return (
     <Link
@@ -47,6 +49,28 @@ export default function BoardCard({ board }) {
           </span>
         ))}
       </div>
+
+      {holidays.length > 0 ? (
+        <div className="mt-4 space-y-1.5 border-t border-border/50 pt-3">
+          {holidays.slice(0, 2).map((holiday) => (
+            <div key={holiday.date} className="flex items-center gap-1.5 text-[11px]">
+              <CalendarDays className="h-3 w-3 shrink-0 text-primary" strokeWidth={1.8} />
+              <span className="truncate text-foreground/80">{holiday.name}</span>
+              <span className="shrink-0 font-mono text-[10px] text-muted-foreground">
+                {shortDate(holiday.date)}
+              </span>
+              <span className="ml-auto shrink-0 text-[10px] text-muted-foreground">
+                {holiday.count} {holiday.count === 1 ? "task" : "tasks"}
+              </span>
+            </div>
+          ))}
+          {holidays.length > 2 ? (
+            <p className="text-[10px] text-muted-foreground">
+              +{holidays.length - 2} more holiday clash{holidays.length - 2 === 1 ? "" : "es"}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
 
       {total === 0 ? <p className="mt-4 text-xs text-muted-foreground">No items yet</p> : null}
     </Link>

@@ -18,20 +18,45 @@ async function fetchCountryHolidays(year, code) {
   return Array.isArray(rows) ? rows : [];
 }
 
-export async function loadHolidayOverlap(items = [], { upcoming = 40 } = {}) {
+async function fetchAllCountries() {
   const year = new Date().getUTCFullYear();
+  return Promise.all(
+    HOLIDAY_COUNTRIES.flatMap((country) =>
+      [year, year + 1].map(async (target) => {
+        const list = await fetchCountryHolidays(target, country.code);
+        return list.map((row) => ({ ...row, country: country.code }));
+      }),
+    ),
+  );
+}
+
+export async function loadHolidayCalendar() {
   const today = new Date().toISOString().slice(0, 10);
 
   let lists;
   try {
-    lists = await Promise.all(
-      HOLIDAY_COUNTRIES.flatMap((country) =>
-        [year, year + 1].map(async (target) => {
-          const list = await fetchCountryHolidays(target, country.code);
-          return list.map((row) => ({ ...row, country: country.code }));
-        }),
-      ),
-    );
+    lists = await fetchAllCountries();
+  } catch {
+    return { ok: false, today, byDate: {} };
+  }
+
+  const byDate = {};
+  for (const row of lists.flat()) {
+    if (!row?.date || row.date < today) continue;
+    const entry = byDate[row.date] ?? { date: row.date, name: row.name, countries: [] };
+    if (!entry.countries.includes(row.country)) entry.countries.push(row.country);
+    byDate[row.date] = entry;
+  }
+
+  return { ok: true, today, byDate };
+}
+
+export async function loadHolidayOverlap(items = [], { upcoming = 40 } = {}) {
+  const today = new Date().toISOString().slice(0, 10);
+
+  let lists;
+  try {
+    lists = await fetchAllCountries();
   } catch {
     return {
       ok: false,

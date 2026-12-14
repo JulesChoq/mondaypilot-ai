@@ -33,6 +33,7 @@ function Dashboard() {
     score: board.health?.score ?? 0,
     healthLabel: board.health?.label ?? "",
     statuses: breakdownSegments(board.status_breakdown),
+    holidays: board.holidays ?? [],
   }));
   const kpis = data?.kpis;
   const needsSetup = !loading && !error && boards.length === 0;
