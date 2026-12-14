@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Copy, PlugZap, Unplug } from "lucide-react";
+import { Copy, ExternalLink, PlugZap, Unplug } from "lucide-react";
 import { disconnectMonday, getMondayConnection, startMondayOAuth } from "@/lib/server-fns";
 
 export default function MondayOAuthConnect() {
@@ -7,14 +7,23 @@ export default function MondayOAuthConnect() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [authUrl, setAuthUrl] = useState("");
 
   useEffect(() => {
-    getMondayConnection()
-      .then(setStatus)
-      .catch(() => setStatus(null));
-    if (new URLSearchParams(window.location.search).get("monday") === "error") {
-      setMessage("Monday did not finish the connection — try again.");
-    }
+    const load = () =>
+      getMondayConnection()
+        .then(setStatus)
+        .catch(() => setStatus(null));
+    load();
+
+    const outcome = new URLSearchParams(window.location.search).get("monday");
+    if (outcome === "error") setMessage("Monday did not finish the connection — try again.");
+    if (outcome === "connected") setMessage("Monday is connected.");
+
+    // The sign-in finishes in its own tab, so re-read the connection when this page regains focus.
+    const onFocus = () => load();
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
   }, []);
 
   const connect = async () => {
@@ -23,9 +32,18 @@ export default function MondayOAuthConnect() {
     setMessage(null);
     try {
       const { url } = await startMondayOAuth();
-      window.location.href = url;
+      // Monday's sign-in page refuses to render inside a frame, so it opens in its own tab.
+      const opened = window.open(url, "_blank");
+      if (opened) {
+        opened.opener = null;
+        setMessage("Finish signing in to Monday in the new tab, then come back here.");
+      } else {
+        setAuthUrl(url);
+        setMessage("Your browser blocked the new tab — use the link below to sign in.");
+      }
     } catch (error) {
       setMessage(error?.message ?? "Could not start the Monday sign-in");
+    } finally {
       setBusy(false);
     }
   };
@@ -114,6 +132,17 @@ export default function MondayOAuthConnect() {
       ) : null}
       {status.oauthConfigured && !status.canManage ? (
         <p className="text-[11px] text-muted-foreground">Ask an admin to connect Monday.</p>
+      ) : null}
+      {authUrl ? (
+        <a
+          href={authUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1.5 text-[11px] font-medium text-primary underline underline-offset-2"
+        >
+          <ExternalLink className="h-3 w-3" strokeWidth={1.8} />
+          Open Monday sign-in
+        </a>
       ) : null}
       {message ? <p className="text-[11px] text-muted-foreground">{message}</p> : null}
     </div>

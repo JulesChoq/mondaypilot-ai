@@ -6,6 +6,7 @@ import ApiSourceCard from "@/components/integrations/ApiSourceCard";
 import LastSynced from "@/components/dashboard/LastSynced";
 import MondayLiveSync from "@/components/integrations/MondayLiveSync";
 import MondayOAuthConnect from "@/components/integrations/MondayOAuthConnect";
+import AddIntegrationDialog from "@/components/integrations/AddIntegrationDialog";
 import useAuthedData from "@/lib/useAuthedData";
 import { getHolidays, getIntegrationStatus } from "@/lib/server-fns";
 import { relativeTime } from "@/lib/format";
@@ -23,14 +24,17 @@ function Integrations() {
 
   return (
     <AppShell status="1 integration">
-      <div>
-        <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Wiring</p>
-        <h1 className="mt-2 font-display text-[36px] tracking-tight">Integrations</h1>
-        <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-muted-foreground">
-          Monday supplies the boards, and a public holiday API feeds the due-date checks. The
-          repository is configured in Settings.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Wiring</p>
+          <h1 className="mt-2 font-display text-[36px] tracking-tight">Integrations</h1>
+        </div>
+        <AddIntegrationDialog />
       </div>
+      <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-muted-foreground">
+        Monday supplies the boards, and a public holiday API feeds the due-date checks. The
+        repository is configured in Settings.
+      </p>
 
       <div className="mt-8 grid gap-3">
         <IntegrationCard
