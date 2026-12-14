@@ -124,10 +124,6 @@ export const getDashboard = createServerFn({ method: "GET" })
     };
   });
 
-export const getDailyBrief = createServerFn({ method: "GET" })
-  .middleware([requireUser])
-  .handler(async ({ context }) => loadLatestBrief(context.getBase44()));
-
 export const generateDailyBrief = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .handler(async ({ context }) => {
