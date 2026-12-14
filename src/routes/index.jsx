@@ -47,7 +47,7 @@ function Dashboard() {
             Company Portfolio Dashboard
           </h1>
           <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-muted-foreground">
-            One place to see all your ongoing projects and stay on top of it all.
+            Every ongoing project in one place, so you always know what's moving and what needs attention.
           </p>
         </div>
         {data?.configured ? <SyncButton onSynced={reload} lastSync={data?.lastSync} /> : null}
