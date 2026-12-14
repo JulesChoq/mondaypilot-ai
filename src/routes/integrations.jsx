@@ -1,9 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { MessageCircle, Table2 } from "lucide-react";
+import { Table2 } from "lucide-react";
 import AppShell from "@/components/shell/AppShell";
 import IntegrationCard from "@/components/integrations/IntegrationCard";
 import ApiSourceCard from "@/components/integrations/ApiSourceCard";
-import WhatsAppConnect from "@/components/assistant/WhatsAppConnect";
 import LastSynced from "@/components/dashboard/LastSynced";
 import MondayLiveSync from "@/components/integrations/MondayLiveSync";
 import MondayOAuthConnect from "@/components/integrations/MondayOAuthConnect";
@@ -23,17 +22,17 @@ function Integrations() {
   const monday = status.data;
 
   return (
-    <AppShell status="2 integrations">
+    <AppShell status="1 integration">
       <div>
         <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Wiring</p>
         <h1 className="mt-2 font-display text-[36px] tracking-tight">Integrations</h1>
         <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-muted-foreground">
-          Monday supplies the boards, WhatsApp carries the analyst to your phone, and a public
-          holiday API feeds the due-date checks. The repository is configured in Settings.
+          Monday supplies the boards, and a public holiday API feeds the due-date checks. The
+          repository is configured in Settings.
         </p>
       </div>
 
-      <div className="mt-8 grid gap-3 md:grid-cols-2">
+      <div className="mt-8 grid gap-3">
         <IntegrationCard
           icon={Table2}
           title="Monday.com"
@@ -60,25 +59,6 @@ function Integrations() {
               <MondayLiveSync />
             </>
           ) : null}
-        </IntegrationCard>
-
-        <IntegrationCard
-          icon={MessageCircle}
-          title="WhatsApp"
-          subtitle="Mobile channel"
-          status="ready"
-        >
-          <p>
-            The agent speaks on WhatsApp with the same instructions and the same board data, so a
-            question from your phone gets the same answer as one asked here.
-          </p>
-          <p>
-            Connect your number below — the link signs you in and opens a chat with the analyst. No
-            extra credentials needed.
-          </p>
-          <div className="pt-1">
-            <WhatsAppConnect />
-          </div>
         </IntegrationCard>
       </div>
 
