@@ -16,7 +16,7 @@ export const WEBHOOK_EVENTS = [
 
 const SYNC_THROTTLE_MS = 60 * 1000;
 
-const CREATE_WEBHOOK = `mutation MondayPilotWebhook($boardId: Int!, $url: String!, $event: WebhookEventType!) {
+const CREATE_WEBHOOK = `mutation MondayPilotWebhook($boardId: ID!, $url: String!, $event: WebhookEventType!) {
   create_webhook(board_id: $boardId, url: $url, event: $event) {
     id
     board_id
@@ -35,6 +35,8 @@ export function isWebhookKey(value) {
   return String(value ?? "") === WEBHOOK_KEY;
 }
 
+const webhookUrl = () => `${WEBHOOK_BASE}${WEBHOOK_PATH}?key=${WEBHOOK_KEY}`;
+
 export async function registerMondayWebhooks(base44) {
   const data = await mondayGraphql(BOARD_IDS_QUERY);
   const boardIds = (data?.boards ?? []).map((board) => String(board.id));
@@ -48,6 +50,7 @@ export async function registerMondayWebhooks(base44) {
 
   let created = 0;
   let failed = 0;
+  const failures = [];
 
   for (const boardId of boardIds) {
     const record = existing.get(boardId);
@@ -57,21 +60,25 @@ export async function registerMondayWebhooks(base44) {
       WEBHOOK_EVENTS.filter((event) => !registered.has(event)).map(async (event) => {
         try {
           await mondayGraphql(CREATE_WEBHOOK, {
-            boardId: Number(boardId),
-            url: `${WEBHOOK_BASE}${WEBHOOK_PATH}?key=${WEBHOOK_KEY}`,
+            boardId: String(boardId),
+            url: webhookUrl(),
             event,
           });
           return { event, ok: true };
         } catch (error) {
           // Monday rejects a second subscription of the same event, which means it is already live.
-          return { event, ok: /already exists/i.test(error?.message ?? "") };
+          if (/already exists/i.test(error?.message ?? "")) return { event, ok: true };
+          return { event, ok: false, message: error?.message ?? "Unknown error" };
         }
       }),
     );
 
     for (const outcome of outcomes) {
       if (outcome.ok) registered.add(outcome.event);
-      else failed += 1;
+      else {
+        failed += 1;
+        if (failures.length < 3) failures.push(outcome.message);
+      }
     }
 
     created += outcomes.filter((outcome) => outcome.ok).length;
@@ -80,7 +87,13 @@ export async function registerMondayWebhooks(base44) {
     if (record) await base44.entities.Board.update(record.id, { webhook_events: events });
   }
 
-  return { boards: boardIds.length, events: WEBHOOK_EVENTS.length, created, failed };
+  return {
+    boards: boardIds.length,
+    events: WEBHOOK_EVENTS.length,
+    created,
+    failed,
+    failures,
+  };
 }
 
 export async function loadMondayWebhookStatus(base44) {
