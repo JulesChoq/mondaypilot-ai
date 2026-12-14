@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { secrets } from "base44:runtime";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
 import { isMondayConfigured, syncMondayBoards } from "@/lib/monday.server";
@@ -265,6 +266,50 @@ export const disconnectMonday = createServerFn({ method: "POST" })
     requireAdmin(context);
     await clearMondayConnection(context.getBase44().asServiceRole);
     return { connected: false };
+  });
+
+export const getSettings = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    requireAdmin(context);
+    const records = pageItems(
+      await context.getBase44().entities.AppSettings.list("-created_date", 1),
+    );
+    const settings = records[0] ?? null;
+
+    return {
+      sso: {
+        configured: Boolean(secrets.get("sso_client_id") && secrets.get("sso_discovery_url")),
+        discoveryUrl: String(secrets.get("sso_discovery_url") ?? ""),
+      },
+      github: {
+        repo: settings?.github_repo ?? "",
+        branch: settings?.github_branch || "main",
+        approvals: settings?.github_approvals ?? 1,
+      },
+    };
+  });
+
+export const saveGithubSettings = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      repo: z.string().trim().max(160).default(""),
+      branch: z.string().trim().max(80).default("main"),
+      approvals: z.coerce.number().int().min(0).max(10).default(1),
+    }),
+  )
+  .handler(async ({ data, context }) => {
+    requireAdmin(context);
+    const base44 = context.getBase44();
+    const records = pageItems(await base44.entities.AppSettings.list("-created_date", 1));
+    const record = {
+      github_repo: data.repo,
+      github_branch: data.branch || "main",
+      github_approvals: data.approvals,
+    };
+    if (records[0]) return base44.entities.AppSettings.update(records[0].id, record);
+    return base44.entities.AppSettings.create(record);
   });
 
 export const getIntegrationStatus = createServerFn({ method: "GET" })

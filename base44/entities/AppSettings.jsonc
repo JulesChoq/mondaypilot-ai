@@ -1,0 +1,40 @@
+{
+  "name": "AppSettings",
+  "type": "object",
+  "properties": {
+    "github_repo": {
+      "type": "string",
+      "description": "Repository the team treats as the source of truth, as owner/name"
+    },
+    "github_branch": {
+      "type": "string",
+      "description": "Default branch changes merge into"
+    },
+    "github_approvals": {
+      "type": "number",
+      "description": "Approvals a pull request needs before it can merge"
+    }
+  },
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

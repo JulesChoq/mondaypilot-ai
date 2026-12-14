@@ -1,11 +1,20 @@
 import { Link } from "@tanstack/react-router";
-import { Activity, ChevronLeft, ChevronRight, LayoutDashboard, Plug, Table2 } from "lucide-react";
+import {
+  Activity,
+  ChevronLeft,
+  ChevronRight,
+  LayoutDashboard,
+  Plug,
+  Settings,
+  Table2,
+} from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 
 export const NAV = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
   { to: "/boards", label: "Boards", icon: Table2 },
   { to: "/integrations", label: "Integrations", icon: Plug },
+  { to: "/settings", label: "Settings", icon: Settings },
 ];
 
 function navClass(active, collapsed) {
