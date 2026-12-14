@@ -12,7 +12,7 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "MondayPilot · Board intelligence" },
+      { title: "MondayPilot · Company Portfolio Dashboard" },
       { name: "description", content: "A live view of your Monday.com boards, with an AI analyst on top." },
     ],
     // No icon link: the platform adds the app's logo when serving.

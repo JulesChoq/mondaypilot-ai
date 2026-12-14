@@ -14,7 +14,7 @@ export const Route = createFileRoute("/")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "MondayPilot · Board intelligence" },
+      { title: "MondayPilot · Company Portfolio Dashboard" },
       {
         name: "description",
         content: "Live metrics across every Monday.com board, with an AI analyst on top of the data.",
@@ -43,8 +43,8 @@ function Dashboard() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Overview</p>
-          <h1 className="mt-2 font-display text-[38px] leading-[1.05] tracking-tight sm:text-[46px]">
-            Board intelligence
+          <h1 className="mt-2 font-display text-[32px] leading-[1.05] tracking-tight sm:text-[42px]">
+            Company Portfolio Dashboard
           </h1>
           <p className="mt-2 max-w-md text-[13px] leading-relaxed text-muted-foreground">
             Every Monday board, its projects and tasks — in one calm place.
