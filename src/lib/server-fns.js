@@ -179,30 +179,6 @@ export const getBoardDetail = createServerFn({ method: "GET" })
     };
   });
 
-export const syncMondayNow = createServerFn({ method: "POST" })
-  .middleware([requireUser])
-  .handler(async ({ context }) => {
-    requireAdmin(context);
-    const base44 = context.getBase44();
-    try {
-      const result = await syncMondayBoards(base44.asServiceRole);
-      await base44.asServiceRole.entities.SyncLog.create({
-        status: "success",
-        boards_synced: result.boards,
-        items_synced: result.items,
-      });
-      return result;
-    } catch (error) {
-      await base44.asServiceRole.entities.SyncLog.create({
-        status: "error",
-        boards_synced: 0,
-        items_synced: 0,
-        message: error?.message ?? "Sync failed",
-      });
-      return { status: "error", message: error?.message ?? "Sync failed" };
-    }
-  });
-
 export const getHolidays = createServerFn({ method: "GET" })
   .middleware([requireUser])
   .handler(async ({ context }) => {
@@ -217,11 +193,21 @@ export const getMondayWebhookStatus = createServerFn({ method: "GET" })
   .middleware([requireUser])
   .handler(({ context }) => loadMondayWebhookStatus(context.getBase44()));
 
+// Turning live sync on is the only manual step: it subscribes Monday to this app and
+// mirrors the boards once, so the dashboard fills without a refresh button.
 export const enableMondayWebhooks = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .handler(({ context }) => {
+  .handler(async ({ context }) => {
     requireAdmin(context);
-    return registerMondayWebhooks(context.getBase44().asServiceRole);
+    const base44 = context.getBase44().asServiceRole;
+    const result = await registerMondayWebhooks(base44);
+    const synced = await syncMondayBoards(base44);
+    await base44.entities.SyncLog.create({
+      status: "success",
+      boards_synced: synced.boards,
+      items_synced: synced.items,
+    });
+    return result;
   });
 
 export const getMondayConnection = createServerFn({ method: "GET" })

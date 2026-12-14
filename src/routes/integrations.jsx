@@ -46,7 +46,9 @@ function Integrations() {
         >
           <p>
             {monday?.mondayConfigured
-              ? `${monday.boardCount} ${monday.boardCount === 1 ? "board" : "boards"} mirrored · synced ${relativeTime(monday.lastSync?.created_date)}`
+              ? monday.boardCount > 0
+                ? `${monday.boardCount} ${monday.boardCount === 1 ? "board" : "boards"} mirrored · updated ${relativeTime(monday.lastSync?.created_date)}`
+                : "Connected · turn on live sync below to mirror your boards"
               : "Connect the shared Monday.com connector to pull your boards."}
           </p>
           <p>
@@ -54,7 +56,7 @@ function Integrations() {
             records so the dashboard and the analyst read the same source.
           </p>
           <div className="pt-1">
-            <MondayConnectorStatus onSynced={status.reload} />
+            <MondayConnectorStatus />
           </div>
           {monday?.mondayConfigured ? (
             <>

@@ -34,9 +34,7 @@ function Boards() {
             Every board mirrored from Monday, with its status mix at a glance.
           </p>
         </div>
-        {data?.configured ? (
-          <LastSynced lastSync={data?.lastSync} live={data?.liveSync?.liveBoards > 0} />
-        ) : null}
+        <LastSynced lastSync={data?.lastSync} live={data?.liveSync?.liveBoards > 0} />
       </div>
 
       {error ? <p className="panel mt-8 p-5 text-[13px] text-muted-foreground">{error}</p> : null}
@@ -51,7 +49,7 @@ function Boards() {
 
       {!loading && boards.length === 0 ? (
         <p className="panel mt-8 p-5 text-[13px] text-muted-foreground">
-          No boards yet — they appear after the next sync, or once live sync is turned on in Integrations.
+          No boards yet — turn live sync on in Integrations and they fill in from Monday automatically.
         </p>
       ) : null}
 

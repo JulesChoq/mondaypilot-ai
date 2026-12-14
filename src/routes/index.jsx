@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { base44 } from "@/api/base44Client";
 import AppShell from "@/components/shell/AppShell";
 import StatCard from "@/components/dashboard/StatCard";
 import BoardCard from "@/components/dashboard/BoardCard";
@@ -25,6 +27,14 @@ export const Route = createFileRoute("/")({
 
 function Dashboard() {
   const { data, loading, error, reload } = useAuthedData(getDashboard);
+
+  // A Monday change reaches us as a webhook, which writes a sync log entry: reload on it.
+  useEffect(() => {
+    const unsubscribe = base44.entities.SyncLog.subscribe((event) => {
+      if (event?.type === "create") reload();
+    });
+    return unsubscribe;
+  }, [reload]);
   const boards = (data?.boards ?? []).map((board) => ({
     id: board.monday_board_id,
     name: board.name,
@@ -49,9 +59,7 @@ function Dashboard() {
             Every ongoing project in one place, so you always know what's moving and what needs attention.
           </p>
         </div>
-        {data?.configured ? (
-          <LastSynced lastSync={data?.lastSync} live={data?.liveSync?.liveBoards > 0} />
-        ) : null}
+        <LastSynced lastSync={data?.lastSync} live={data?.liveSync?.liveBoards > 0} />
       </div>
 
       {error ? (
@@ -71,7 +79,7 @@ function Dashboard() {
 
       {needsSetup ? (
         <div className="mt-8">
-          <SetupNotice onSynced={reload} />
+          <SetupNotice />
         </div>
       ) : null}
 
