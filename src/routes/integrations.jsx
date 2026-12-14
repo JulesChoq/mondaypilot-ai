@@ -3,6 +3,7 @@ import { CalendarDays, Github, KeyRound, MessageCircle, Sparkles, Table2 } from 
 import AppShell from "@/components/shell/AppShell";
 import IntegrationCard from "@/components/integrations/IntegrationCard";
 import SsoCallback from "@/components/integrations/SsoCallback";
+import WhatsAppConnect from "@/components/assistant/WhatsAppConnect";
 import SyncButton from "@/components/dashboard/SyncButton";
 import useAuthedData from "@/lib/useAuthedData";
 import { getHolidays, getIntegrationStatus } from "@/lib/server-fns";
@@ -58,7 +59,10 @@ function Integrations() {
             An app agent with read access to boards, items and sync history. It answers questions
             about projects and tasks in plain language.
           </p>
-          <p>Open Assistant to chat, or connect WhatsApp from the same page.</p>
+          <p>
+            Open the chat button in the bottom-right corner on any page — past conversations are
+            kept there.
+          </p>
         </IntegrationCard>
 
         <IntegrationCard
@@ -72,9 +76,12 @@ function Integrations() {
             question from your phone gets the same answer as one asked here.
           </p>
           <p>
-            Connect your number with the button on the Assistant page — the link signs you in and
-            opens a chat with the analyst. No extra credentials needed.
+            Connect your number below — the link signs you in and opens a chat with the analyst. No
+            extra credentials needed.
           </p>
+          <div className="pt-1">
+            <WhatsAppConnect />
+          </div>
         </IntegrationCard>
 
         <IntegrationCard icon={KeyRound} title="Single sign-on" subtitle="Auth0 OIDC" status="setup">

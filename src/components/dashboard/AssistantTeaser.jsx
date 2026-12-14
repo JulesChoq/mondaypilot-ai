@@ -1,5 +1,5 @@
-import { Link } from "@tanstack/react-router";
 import { Sparkles } from "lucide-react";
+import { useAssistant } from "@/components/assistant/AssistantProvider";
 
 const EXAMPLES = [
   "How many items are stuck right now?",
@@ -8,6 +8,8 @@ const EXAMPLES = [
 ];
 
 export default function AssistantTeaser() {
+  const { open } = useAssistant();
+
   return (
     <section className="relative overflow-hidden rounded-2xl border border-primary/25 bg-primary/[0.04] p-5">
       <div className="flex items-center gap-2">
@@ -15,7 +17,7 @@ export default function AssistantTeaser() {
         <h3 className="text-[13px] font-medium tracking-tight">Ask the analyst</h3>
       </div>
       <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-        Your board data, answered in plain language — in the app or on WhatsApp.
+        Your board data, answered in plain language — in the chat in the corner, or on WhatsApp.
       </p>
       <ul className="mt-4 space-y-2">
         {EXAMPLES.map((q) => (
@@ -24,12 +26,13 @@ export default function AssistantTeaser() {
           </li>
         ))}
       </ul>
-      <Link
-        to="/assistant"
+      <button
+        type="button"
+        onClick={open}
         className="mt-4 inline-flex items-center gap-1.5 text-[12px] font-medium text-primary transition-opacity hover:opacity-80"
       >
         Open the assistant
-      </Link>
+      </button>
     </section>
   );
 }
