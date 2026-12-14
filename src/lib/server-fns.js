@@ -196,6 +196,34 @@ export const syncMondayNow = createServerFn({ method: "POST" })
     }
   });
 
+export const getCalendarData = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    const base44 = context.getBase44();
+    const [itemPage, calendar] = await Promise.all([
+      base44.entities.MondayItem.filter({}, { sort: "due_date", limit: 500 }),
+      loadHolidayCalendar({ includePast: true }),
+    ]);
+
+    const items = pageItems(itemPage)
+      .map((item) => ({
+        id: item.id,
+        name: item.name,
+        board: item.board_name || "",
+        status: item.status_label || "",
+        owner: item.owner_name || "",
+        due: String(item.due_date ?? "").slice(0, 10),
+      }))
+      .filter((item) => isDay(item.due));
+
+    return {
+      today: new Date().toISOString().slice(0, 10),
+      items,
+      holidays: calendar.byDate ?? {},
+      holidayOk: Boolean(calendar.ok),
+    };
+  });
+
 export const getHolidays = createServerFn({ method: "GET" })
   .middleware([requireUser])
   .handler(async ({ context }) => {

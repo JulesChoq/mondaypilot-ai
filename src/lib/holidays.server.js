@@ -30,7 +30,7 @@ async function fetchAllCountries() {
   );
 }
 
-export async function loadHolidayCalendar() {
+export async function loadHolidayCalendar({ includePast = false } = {}) {
   const today = new Date().toISOString().slice(0, 10);
 
   let lists;
@@ -42,7 +42,8 @@ export async function loadHolidayCalendar() {
 
   const byDate = {};
   for (const row of lists.flat()) {
-    if (!row?.date || row.date < today) continue;
+    if (!row?.date) continue;
+    if (!includePast && row.date < today) continue;
     const entry = byDate[row.date] ?? { date: row.date, name: row.name, countries: [] };
     if (!entry.countries.includes(row.country)) entry.countries.push(row.country);
     byDate[row.date] = entry;
