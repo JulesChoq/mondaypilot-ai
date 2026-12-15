@@ -98,6 +98,7 @@ function boardHolidayConflicts(items = [], calendar) {
 
 export const getDashboard = createServerFn({ method: "GET" })
   .middleware([requireUser])
+  .validator(z.object({ department: z.string().max(80).optional() }))
   .handler(async ({ data, context }) => {
     const base44 = context.getBase44();
     // Admins read the company-wide brief; everyone else reads the brief for their own department.

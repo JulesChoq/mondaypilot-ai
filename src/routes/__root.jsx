@@ -4,6 +4,7 @@ import { NotFound } from "@/components/NotFound";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/AuthContext";
 import ThemeProvider from "@/lib/ThemeContext";
+import { PreviewDepartmentProvider } from "@/lib/previewDepartment";
 import { Base44Scripts } from "base44:document";
 import appCss from "@/index.css?url";
 
@@ -37,8 +38,10 @@ function RootComponent() {
   return (
     <AuthProvider>
       <ThemeProvider>
-        <Outlet />
-        <Toaster />
+        <PreviewDepartmentProvider>
+          <Outlet />
+          <Toaster />
+        </PreviewDepartmentProvider>
       </ThemeProvider>
     </AuthProvider>
   );
