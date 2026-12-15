@@ -135,7 +135,7 @@ function Dashboard() {
               value={kpis?.score ?? 0}
               trend={kpis?.scoreLabel}
               hint={`${kpis?.items ?? 0} items across ${boards.length} connected boards`}
-              accent={SCORE_COLORS[kpis?.scoreLabel] ?? "#c7f464"}
+              accent={SCORE_COLORS[kpis?.scoreLabel] ?? "#2563eb"}
             />
             <StatCard
               label="In progress"
