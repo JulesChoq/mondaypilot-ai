@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { assignBoardDepartment, assignUserDepartment } from "@/lib/server-fns";
 
-export default function DepartmentRow({ kind, targetId, label, meta, value, onSaved }) {
+export default function DepartmentRow({ kind, targetId, label, meta, value, onSaved, readOnly }) {
   const saveBoard = useServerFn(assignBoardDepartment);
   const saveUser = useServerFn(assignUserDepartment);
   const [draft, setDraft] = useState(value ?? "");
@@ -36,24 +36,30 @@ export default function DepartmentRow({ kind, targetId, label, meta, value, onSa
         <p className="truncate text-[13px] text-foreground">{label}</p>
         <p className="truncate text-[11px] text-muted-foreground">{meta}</p>
       </div>
-      <div className="flex items-center gap-2">
-        <Input
-          list="department-options"
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          placeholder="Department"
-          className="h-8 w-[168px] text-[12px]"
-        />
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={save}
-          disabled={!changed || saving}
-          className="h-8 text-[12px]"
-        >
-          {saving ? "Saving…" : "Save"}
-        </Button>
-      </div>
+
+      {readOnly ? (
+        <span className="text-[12px] text-muted-foreground">{value || "Unassigned"}</span>
+      ) : (
+        <div className="flex items-center gap-2">
+          <Input
+            list="department-options"
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            placeholder="Department"
+            className="h-8 w-[168px] text-[12px]"
+          />
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={save}
+            disabled={!changed || saving}
+            className="h-8 text-[12px]"
+          >
+            {saving ? "Saving…" : "Save"}
+          </Button>
+        </div>
+      )}
+
       {error ? <p className="w-full text-[11px] text-destructive">{error}</p> : null}
     </div>
   );

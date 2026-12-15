@@ -12,9 +12,9 @@ export default function Departments() {
         <span className="text-[11px] text-muted-foreground">Row-level access</span>
       </div>
       <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-muted-foreground">
-        People see only the boards and items tagged with their own department; admins see everything.
-        Monday carries no department data, so tag each board and each person here. Anything left
-        unassigned stays visible to admins only.
+        Every board takes its department from the Monday workspace it lives in, and its items follow.
+        Set each person's department here: people see only their own department's boards, items and
+        briefs, while admins see everything.
       </p>
 
       {loading ? <p className="mt-4 text-[12px] text-muted-foreground">Loading departments…</p> : null}
@@ -27,24 +27,6 @@ export default function Departments() {
               <option key={name} value={name} />
             ))}
           </datalist>
-
-          <h3 className="mt-6 text-[11px] uppercase tracking-[0.16em] text-muted-foreground">Boards</h3>
-          <div className="mt-2 divide-y divide-border/60">
-            {data.boards.map((board) => (
-              <DepartmentRow
-                key={board.id}
-                kind="board"
-                targetId={board.mondayBoardId}
-                label={board.name}
-                meta="Monday board"
-                value={board.department}
-                onSaved={reload}
-              />
-            ))}
-            {data.boards.length === 0 ? (
-              <p className="py-3 text-[12px] text-muted-foreground">No boards synced yet.</p>
-            ) : null}
-          </div>
 
           <h3 className="mt-6 text-[11px] uppercase tracking-[0.16em] text-muted-foreground">People</h3>
           <div className="mt-2 divide-y divide-border/60">
@@ -59,6 +41,26 @@ export default function Departments() {
                 onSaved={reload}
               />
             ))}
+          </div>
+
+          <h3 className="mt-6 text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
+            Boards · from Monday workspaces
+          </h3>
+          <div className="mt-2 divide-y divide-border/60">
+            {data.boards.map((board) => (
+              <DepartmentRow
+                key={board.id}
+                kind="board"
+                targetId={board.mondayBoardId}
+                label={board.name}
+                meta="Monday board"
+                value={board.department}
+                readOnly
+              />
+            ))}
+            {data.boards.length === 0 ? (
+              <p className="py-3 text-[12px] text-muted-foreground">No boards synced yet.</p>
+            ) : null}
           </div>
         </>
       ) : null}

@@ -171,8 +171,12 @@ export async function syncMondayBoards(base44) {
     const rawItems = board.items_page?.items ?? [];
     const columns = detectColumns(rawItems);
     const match = existing.get(String(board.id));
-    // Monday carries no department, so the admin's assignment in Settings survives every sync.
-    const department = String(match?.department ?? "").trim() || UNASSIGNED_DEPARTMENT;
+    // Each department has its own Monday workspace, so the workspace name is the department.
+    // Boards that sit outside a workspace keep whatever an admin assigned in Settings.
+    const department =
+      String(board.workspace?.name ?? "").trim() ||
+      String(match?.department ?? "").trim() ||
+      UNASSIGNED_DEPARTMENT;
     const rows = rawItems.map((item) => buildItemRow(board, item, columns, department));
 
     const statusBreakdown = {};
@@ -193,7 +197,7 @@ export async function syncMondayBoards(base44) {
     };
 
     if (match) await entities.Board.update(match.id, record);
-    else await entities.Board.create({ ...record, department: UNASSIGNED_DEPARTMENT });
+    else await entities.Board.create({ ...record, department });
 
     await entities.MondayItem.deleteMany({ board_id: String(board.id) });
     for (let index = 0; index < rows.length; index += 100) {

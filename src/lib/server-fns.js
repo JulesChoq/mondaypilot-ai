@@ -349,8 +349,15 @@ export const assignUserDepartment = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     requireAdmin(context);
-    await context.getBase44().asServiceRole.entities.User.update(data.userId, {
-      department: data.department,
-    });
-    return { department: data.department };
+    const service = context.getBase44().asServiceRole;
+    const typed = data.department.trim();
+
+    // Departments are Monday workspace names: snap a differently-cased entry to the real one,
+    // since access rules match the value exactly.
+    const boards = pageItems(await service.entities.Board.filter({}, { limit: 200 }));
+    const known = boards.map((board) => String(board.department ?? "").trim()).filter(Boolean);
+    const department = known.find((name) => name.toLowerCase() === typed.toLowerCase()) ?? typed;
+
+    await service.entities.User.update(data.userId, { department });
+    return { department };
   });
