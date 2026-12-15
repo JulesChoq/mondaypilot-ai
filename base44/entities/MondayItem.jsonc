@@ -41,6 +41,11 @@
     "item_url": {
       "type": "string",
       "description": "Link to the item in Monday"
+    },
+    "department": {
+      "type": "string",
+      "default": "unassigned",
+      "description": "Department inherited from the board, so item reads can be scoped like the board's."
     }
   },
   "required": [
@@ -52,13 +57,11 @@
     "read": {
       "$or": [
         {
-          "user_condition": {
-            "role": "admin"
-          }
+          "data.department": "{{user.data.department}}"
         },
         {
           "user_condition": {
-            "role": "user"
+            "role": "admin"
           }
         }
       ]

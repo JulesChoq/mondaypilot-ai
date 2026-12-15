@@ -44,6 +44,11 @@
         "type": "string"
       },
       "description": "Monday webhook event types registered for this board, so changes sync automatically"
+    },
+    "department": {
+      "type": "string",
+      "default": "unassigned",
+      "description": "Department that owns this board. Assigned by an admin in Settings; unassigned boards stay visible to admins only."
     }
   },
   "required": [
@@ -54,13 +59,11 @@
     "read": {
       "$or": [
         {
-          "user_condition": {
-            "role": "admin"
-          }
+          "data.department": "{{user.data.department}}"
         },
         {
           "user_condition": {
-            "role": "user"
+            "role": "admin"
           }
         }
       ]

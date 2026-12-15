@@ -43,6 +43,11 @@
     "items_covered": {
       "type": "number",
       "description": "Items included in the brief"
+    },
+    "department": {
+      "type": "string",
+      "default": "all",
+      "description": "Department this brief covers, or \"all\" for the company-wide brief admins read."
     }
   },
   "required": [
@@ -53,13 +58,11 @@
     "read": {
       "$or": [
         {
-          "user_condition": {
-            "role": "admin"
-          }
+          "data.department": "{{user.data.department}}"
         },
         {
           "user_condition": {
-            "role": "user"
+            "role": "admin"
           }
         }
       ]

@@ -26,6 +26,11 @@
       "type": "string",
       "format": "date-time",
       "description": "When the alert was sent"
+    },
+    "department": {
+      "type": "string",
+      "default": "unassigned",
+      "description": "Department of the board the alert came from"
     }
   },
   "required": [
@@ -35,13 +40,11 @@
     "read": {
       "$or": [
         {
-          "user_condition": {
-            "role": "admin"
-          }
+          "data.department": "{{user.data.department}}"
         },
         {
           "user_condition": {
-            "role": "user"
+            "role": "admin"
           }
         }
       ]

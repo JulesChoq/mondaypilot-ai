@@ -7,6 +7,17 @@
         "admin",
         "user"
       ]
+    },
+    "department": {
+      "type": "string",
+      "description": "Department this person belongs to. Scopes which boards and items they can see; assigned by an admin in Settings.",
+      "rls": {
+        "update": {
+          "user_condition": {
+            "collaborator_role": "editor"
+          }
+        }
+      }
     }
   },
   "required": [

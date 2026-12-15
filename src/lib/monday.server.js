@@ -1,3 +1,5 @@
+import { UNASSIGNED_DEPARTMENT } from "@/lib/departments";
+
 const MONDAY_ENDPOINT = "https://api.monday.com/v2";
 const MONDAY_API_VERSION = "2024-10";
 const MAX_BOARDS = 25;
@@ -127,7 +129,7 @@ function detectColumns(items) {
   };
 }
 
-function buildItemRow(board, item, columns) {
+function buildItemRow(board, item, columns, department) {
   const text = (columnId) =>
     columnId
       ? String(item.column_values?.find((column) => column.id === columnId)?.text ?? "").trim()
@@ -144,6 +146,7 @@ function buildItemRow(board, item, columns) {
     due_date: text(columns.date),
     monday_updated_at: item.updated_at ?? "",
     item_url: item.url ?? "",
+    department,
   };
 }
 
@@ -167,7 +170,10 @@ export async function syncMondayBoards(base44) {
   for (const board of boards) {
     const rawItems = board.items_page?.items ?? [];
     const columns = detectColumns(rawItems);
-    const rows = rawItems.map((item) => buildItemRow(board, item, columns));
+    const match = existing.get(String(board.id));
+    // Monday carries no department, so the admin's assignment in Settings survives every sync.
+    const department = String(match?.department ?? "").trim() || UNASSIGNED_DEPARTMENT;
+    const rows = rawItems.map((item) => buildItemRow(board, item, columns, department));
 
     const statusBreakdown = {};
     for (const row of rows) {
@@ -186,9 +192,8 @@ export async function syncMondayBoards(base44) {
       synced_at: syncedAt,
     };
 
-    const match = existing.get(String(board.id));
     if (match) await entities.Board.update(match.id, record);
-    else await entities.Board.create(record);
+    else await entities.Board.create({ ...record, department: UNASSIGNED_DEPARTMENT });
 
     await entities.MondayItem.deleteMany({ board_id: String(board.id) });
     for (let index = 0; index < rows.length; index += 100) {
