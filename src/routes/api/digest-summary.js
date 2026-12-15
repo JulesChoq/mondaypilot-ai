@@ -97,7 +97,13 @@ export const Route = createFileRoute("/api/digest-summary")({
           timeZone: "UTC",
         });
 
+        // The digest goes to the app's owner. Their address lives in the database, never in this file,
+        // so the source stays free of personal contact details.
+        const admins = await base44.entities.User.list();
+        const owner = admins.find((person) => person.role === "admin");
+
         return Response.json({
+          recipient: owner?.email ?? "",
           total,
           boards: boards.length,
           stuck: counts.stuck,

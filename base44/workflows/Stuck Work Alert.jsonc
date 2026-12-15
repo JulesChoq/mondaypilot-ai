@@ -62,7 +62,7 @@
           "call": "send_email",
           "with": {
             "template_name": "StuckAlert",
-            "to": "julochoq@gmail.com",
+            "to": "${ .scan_stuck.recipient }",
             "category": "transactional",
             "description": "Names the tasks that just moved into a stuck status",
             "variables": {

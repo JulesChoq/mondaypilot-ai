@@ -62,7 +62,7 @@
           "call": "send_email",
           "with": {
             "template_name": "DailyDigest",
-            "to": "julochoq@gmail.com",
+            "to": "${ .collect_digest.recipient }",
             "description": "Morning summary of stuck, overdue and due-soon work across all boards",
             "variables": {
               "date_label": "${ .collect_digest.date_label }",

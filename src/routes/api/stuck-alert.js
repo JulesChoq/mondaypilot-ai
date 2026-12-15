@@ -56,7 +56,12 @@ export const Route = createFileRoute("/api/stuck-alert")({
             return `${item.name} · ${item.board_name}${owner ? ` · ${owner}` : ""}`;
           });
 
+        // Alerts go to the app's owner. Their address lives in the database, never in this file.
+        const admins = await base44.entities.User.list();
+        const owner = admins.find((person) => person.role === "admin");
+
         return Response.json({
+          recipient: owner?.email ?? "",
           count: fresh.length,
           count_label: fresh.length === 1 ? "1 task" : `${fresh.length} tasks`,
           items_list: lines.join(" · "),
