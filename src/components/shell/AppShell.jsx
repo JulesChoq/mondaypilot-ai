@@ -44,7 +44,9 @@ export default function AppShell({ children, status }) {
             collapsed ? "lg:pl-[76px]" : "lg:pl-[248px]",
           ].join(" ")}
         >
-          <main className="mx-auto max-w-[1360px] px-5 pb-24 pt-6 lg:px-10 lg:pt-10">{children}</main>
+          <main className="mx-auto max-w-[1360px] px-5 pb-24 pt-6 lg:px-10 lg:pt-10">
+            {children}
+          </main>
         </div>
       </div>
     </AssistantProvider>

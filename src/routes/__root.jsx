@@ -4,6 +4,7 @@ import { NotFound } from "@/components/NotFound";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/AuthContext";
 import ThemeProvider from "@/lib/ThemeContext";
+import { PreviewDepartmentProvider } from "@/lib/previewDepartment";
 import { Base44Scripts } from "base44:document";
 import appCss from "@/index.css?url";
 
@@ -13,7 +14,7 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "MondayPilot · Company Portfolio Dashboard" },
+      { title: "MondayPilot · Project Hub" },
       { name: "description", content: "A live view of your Monday.com boards, with an AI analyst on top." },
     ],
     // No icon link: the platform adds the app's logo when serving.
@@ -37,8 +38,10 @@ function RootComponent() {
   return (
     <AuthProvider>
       <ThemeProvider>
-        <Outlet />
-        <Toaster />
+        <PreviewDepartmentProvider>
+          <Outlet />
+          <Toaster />
+        </PreviewDepartmentProvider>
       </ThemeProvider>
     </AuthProvider>
   );

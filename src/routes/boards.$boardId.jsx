@@ -5,6 +5,7 @@ import ItemsTable from "@/components/dashboard/ItemsTable";
 import BoardHealth from "@/components/boards/BoardHealth";
 import BoardHolidays from "@/components/boards/BoardHolidays";
 import useAuthedData from "@/lib/useAuthedData";
+import { usePreviewDepartment } from "@/lib/previewDepartment";
 import { getBoardDetail } from "@/lib/server-fns";
 import { breakdownSegments, englishStatus } from "@/lib/status";
 import { initials, shortDate } from "@/lib/format";
@@ -17,9 +18,11 @@ export const Route = createFileRoute("/boards/$boardId")({
 
 function BoardDetail() {
   const { boardId } = Route.useParams();
-  const { data, loading, error } = useAuthedData(() => getBoardDetail({ data: { boardId } }), [
-    boardId,
-  ]);
+  const { preview } = usePreviewDepartment();
+  const { data, loading, error } = useAuthedData(
+    () => getBoardDetail({ data: { boardId, department: preview } }),
+    [boardId, preview],
+  );
 
   const board = data?.board;
   const segments = breakdownSegments(board?.status_breakdown);
@@ -38,11 +41,11 @@ function BoardDetail() {
   return (
     <AppShell status={board ? board.name : undefined}>
       <Link
-        to="/boards"
+        to="/"
         className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.8} />
-        All boards
+        Back to dashboard
       </Link>
 
       {loading ? <div className="panel mt-6 h-[240px] animate-pulse" /> : null}

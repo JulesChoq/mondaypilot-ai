@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { base44 } from "@/api/base44Client";
 import AppShell from "@/components/shell/AppShell";
@@ -8,7 +8,8 @@ import DailyBriefCard from "@/components/dashboard/DailyBriefCard";
 import LastSynced from "@/components/dashboard/LastSynced";
 import SetupNotice from "@/components/dashboard/SetupNotice";
 import DepartmentNotice from "@/components/dashboard/DepartmentNotice";
-import DepartmentPreview from "@/components/dashboard/DepartmentPreview";
+import PreviewFloater from "@/components/shell/PreviewFloater";
+import { usePreviewDepartment } from "@/lib/previewDepartment";
 import useAuthedData from "@/lib/useAuthedData";
 import { getDashboard } from "@/lib/server-fns";
 import { SCORE_COLORS, breakdownSegments } from "@/lib/status";
@@ -17,7 +18,7 @@ export const Route = createFileRoute("/")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "MondayPilot · Company Portfolio Dashboard" },
+      { title: "MondayPilot · Project Hub" },
       {
         name: "description",
         content: "Live metrics across every Monday.com board, with a daily AI brief on top of the data.",
@@ -28,7 +29,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Dashboard() {
-  const [preview, setPreview] = useState("");
+  const { preview, setPreview } = usePreviewDepartment();
   const { data, loading, error, reload } = useAuthedData(
     () => getDashboard({ data: { department: preview } }),
     [preview],
@@ -52,29 +53,30 @@ function Dashboard() {
   }));
   const kpis = data?.kpis;
   const viewer = data?.viewer;
+  const pageTitle = !viewer
+    ? "Dashboard"
+    : viewer.isAdmin
+      ? "Company Portfolio"
+      : "Department Project Hub";
   const noDepartment = Boolean(viewer && !viewer.isAdmin && !viewer.department);
   const needsSetup = !loading && !error && boards.length === 0 && !noDepartment && !preview;
 
   return (
-    <AppShell status={boards.length > 0 ? "Live data" : noDepartment ? "No department" : "Setup needed"}>
+    <AppShell
+      status={boards.length > 0 ? "Live data" : noDepartment ? "No department" : "Setup needed"}
+    >
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Overview</p>
           <h1 className="mt-2 font-display text-[32px] leading-[1.05] tracking-tight sm:text-[42px]">
-            Company Portfolio Dashboard
+            {pageTitle}
           </h1>
           <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-muted-foreground">
             Every ongoing project in one place, so you always know what's moving and what needs attention.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          {viewer?.isAdmin ? (
-            <DepartmentPreview
-              departments={data?.departments ?? []}
-              value={preview}
-              onChange={setPreview}
-            />
-          ) : null}
+          <PreviewFloater />
           <LastSynced lastSync={data?.lastSync} live={data?.liveSync?.liveBoards > 0} />
         </div>
       </div>
