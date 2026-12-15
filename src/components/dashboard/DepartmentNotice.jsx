@@ -7,8 +7,8 @@ export default function DepartmentNotice() {
       <div>
         <p className="text-[13px] text-foreground">No department assigned yet</p>
         <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
-          Your account is not tied to a department, so there are no boards to show. Ask an admin to set
-          your department in Settings.
+          You need to be assigned a department to see the data. Contact the app admin to have one
+          assigned to your account.
         </p>
       </div>
     </section>

@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import AppShell from "@/components/shell/AppShell";
 import BoardCard from "@/components/dashboard/BoardCard";
 import LastSynced from "@/components/dashboard/LastSynced";
+import DepartmentNotice from "@/components/dashboard/DepartmentNotice";
 import useAuthedData from "@/lib/useAuthedData";
 import { getDashboard } from "@/lib/server-fns";
 import { breakdownSegments } from "@/lib/status";
@@ -23,9 +24,13 @@ function Boards() {
     statuses: breakdownSegments(board.status_breakdown),
     conflicts: board.conflicts ?? [],
   }));
+  const viewer = data?.viewer;
+  const noDepartment = Boolean(viewer && !viewer.isAdmin && !viewer.department);
 
   return (
-    <AppShell status={boards.length > 0 ? "Live data" : "Setup needed"}>
+    <AppShell
+      status={boards.length > 0 ? "Live data" : noDepartment ? "No department" : "Setup needed"}
+    >
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Connected</p>
@@ -47,7 +52,13 @@ function Boards() {
         </div>
       ) : null}
 
-      {!loading && boards.length === 0 ? (
+      {!loading && boards.length === 0 && noDepartment ? (
+        <div className="mt-8">
+          <DepartmentNotice />
+        </div>
+      ) : null}
+
+      {!loading && boards.length === 0 && !noDepartment ? (
         <p className="panel mt-8 p-5 text-[13px] text-muted-foreground">
           No boards yet — turn live sync on in Integrations and they fill in from Monday automatically.
         </p>

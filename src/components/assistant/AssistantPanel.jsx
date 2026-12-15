@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { History, Plus, Send, Sparkles, X } from "lucide-react";
 import MessageBubble from "./MessageBubble";
 import useAgentChat from "./useAgentChat";
+import DepartmentNotice from "@/components/dashboard/DepartmentNotice";
+import { useAuth } from "@/lib/AuthContext";
 import { relativeTime } from "@/lib/format";
 
 const SUGGESTIONS = [
@@ -17,6 +19,12 @@ const iconButton =
 export default function AssistantPanel({ open, onClose }) {
   const { conversations, conversation, messages, state, sending, send, startNew, select } =
     useAgentChat();
+  const { user } = useAuth();
+  // The analyst only reads what the signed-in user's department rules allow, so without a
+  // department there is nothing to answer from: say why instead of showing an empty chat.
+  const noDepartment = Boolean(
+    user && user.role !== "admin" && !String(user.department ?? user.data?.department ?? "").trim(),
+  );
   const [input, setInput] = useState("");
   const [showHistory, setShowHistory] = useState(false);
   const listRef = useRef(null);
@@ -75,7 +83,11 @@ export default function AssistantPanel({ open, onClose }) {
         </div>
       </div>
 
-      {showHistory ? (
+      {noDepartment ? (
+        <div className="flex-1 overflow-y-auto p-4">
+          <DepartmentNotice />
+        </div>
+      ) : showHistory ? (
         <div ref={listRef} className="flex-1 overflow-y-auto p-2">
           <p className="px-3 py-2 text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
             Your chats
@@ -143,22 +155,27 @@ export default function AssistantPanel({ open, onClose }) {
         </div>
       )}
 
-      <form onSubmit={submit} className="flex items-center gap-2 border-t border-border/60 px-3 py-3">
-        <input
-          value={input}
-          onChange={(event) => setInput(event.target.value)}
-          placeholder="Ask me anything about your work…"
-          className="h-10 flex-1 rounded-full border border-border/70 bg-background/60 px-4 text-[13px] outline-none transition-colors placeholder:text-muted-foreground focus:border-primary/40"
-        />
-        <button
-          type="submit"
-          disabled={!input.trim() || sending}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity disabled:opacity-40"
-          aria-label="Send message"
+      {noDepartment ? null : (
+        <form
+          onSubmit={submit}
+          className="flex items-center gap-2 border-t border-border/60 px-3 py-3"
         >
-          <Send className="h-4 w-4" strokeWidth={1.9} />
-        </button>
-      </form>
+          <input
+            value={input}
+            onChange={(event) => setInput(event.target.value)}
+            placeholder="Ask me anything about your work…"
+            className="h-10 flex-1 rounded-full border border-border/70 bg-background/60 px-4 text-[13px] outline-none transition-colors placeholder:text-muted-foreground focus:border-primary/40"
+          />
+          <button
+            type="submit"
+            disabled={!input.trim() || sending}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity disabled:opacity-40"
+            aria-label="Send message"
+          >
+            <Send className="h-4 w-4" strokeWidth={1.9} />
+          </button>
+        </form>
+      )}
     </div>
   );
 }
