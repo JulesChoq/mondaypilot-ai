@@ -2,6 +2,10 @@
   "name": "GithubEvent",
   "type": "object",
   "properties": {
+    "delivery_id": {
+      "type": "string",
+      "description": "GitHub's X-GitHub-Delivery id for this delivery. Acts as the idempotency key, so a retried or redelivered event is never stored twice."
+    },
     "event_type": {
       "type": "string",
       "enum": [
@@ -18,11 +22,32 @@
         "green",
         "gray"
       ],
-      "description": "GitHub event that arrived at the webhook"
+      "description": "GitHub event that arrived at the webhook (X-GitHub-Event)"
     },
     "action": {
       "type": "string",
-      "description": "Action inside the event, e.g. opened, closed, review_requested"
+      "description": "Action inside the event, e.g. opened, closed, merged"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "processed",
+        "ignored",
+        "duplicate",
+        "error"
+      ],
+      "enumColors": [
+        "green",
+        "gray",
+        "gray",
+        "red"
+      ],
+      "default": "processed",
+      "description": "Outcome of handling the delivery: a merged pull request is processed, other events are ignored, repeats are duplicates, failed deliveries are errors."
+    },
+    "error": {
+      "type": "string",
+      "description": "Why the delivery failed, when status is error"
     },
     "repo": {
       "type": "string",
@@ -36,9 +61,13 @@
       "type": "string",
       "description": "Pull request title, or the pushed ref for a push event"
     },
+    "author": {
+      "type": "string",
+      "description": "GitHub user who authored the pull request"
+    },
     "actor": {
       "type": "string",
-      "description": "GitHub user who caused the event"
+      "description": "GitHub user who caused the event (the sender)"
     },
     "branch": {
       "type": "string",
@@ -56,6 +85,11 @@
       "type": "string",
       "format": "date-time",
       "description": "When the webhook reached the app"
+    },
+    "processed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the delivery finished being handled"
     }
   },
   "required": [
@@ -63,18 +97,9 @@
   ],
   "rls": {
     "read": {
-      "$or": [
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        },
-        {
-          "user_condition": {
-            "role": "user"
-          }
-        }
-      ]
+      "user_condition": {
+        "role": "admin"
+      }
     },
     "create": {
       "user_condition": {

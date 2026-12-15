@@ -17,6 +17,7 @@ export default function GithubPipeline({ pipeline }) {
   const events = data?.events ?? [];
   const repo = data?.repo ?? "";
   const ready = Boolean(data?.webhookReady);
+  const canView = data?.canViewEvents !== false;
 
   return (
     <section className="panel p-5">
@@ -81,7 +82,11 @@ export default function GithubPipeline({ pipeline }) {
           </span>
         </div>
 
-        {events.length ? (
+        {!canView ? (
+          <p className="mt-2 text-[12px] text-muted-foreground">
+            Webhook activity is visible to admins, in Settings.
+          </p>
+        ) : events.length ? (
           <div className="mt-1">
             {events.map((event) => (
               <div

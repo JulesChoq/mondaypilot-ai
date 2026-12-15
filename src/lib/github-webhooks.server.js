@@ -33,7 +33,16 @@ export async function verifyGithubSignature(secret, body, header) {
   return difference === 0;
 }
 
-export function githubEventRecord(eventName, payload) {
+// The governance log cares about one thing above all: a pull request that reached main.
+export function isMergedPullRequest(eventName, payload) {
+  return (
+    eventName === "pull_request" &&
+    String(payload?.action ?? "") === "closed" &&
+    payload?.pull_request?.merged === true
+  );
+}
+
+export function githubEventRecord(eventName, payload, extra = {}) {
   const pullRequest = payload?.pull_request ?? null;
   const record = {
     event_type: HANDLED.includes(eventName) ? eventName : "other",
@@ -43,11 +52,26 @@ export function githubEventRecord(eventName, payload) {
       pullRequest?.title ??
       (eventName === "push" ? String(payload?.ref ?? "").replace("refs/heads/", "") : ""),
     actor: String(payload?.sender?.login ?? ""),
+    author: String(pullRequest?.user?.login ?? ""),
     branch: String(pullRequest?.head?.ref ?? ""),
     merged: Boolean(pullRequest?.merged),
     url: String(pullRequest?.html_url ?? payload?.compare ?? ""),
     received_at: new Date().toISOString(),
+    ...extra,
   };
   if (pullRequest?.number) record.pr_number = pullRequest.number;
   return record;
+}
+
+// GitHub retries a delivery it could not confirm and lets you redeliver one by hand, so the same
+// X-GitHub-Delivery id can arrive more than once. Base44 entities have no unique index, so this is
+// a read-before-write check: two deliveries of one id racing within the same instant could both
+// pass it. Retries arrive seconds apart, so the window does not open in practice.
+export async function findDelivery(base44, deliveryId) {
+  if (!deliveryId) return null;
+  const page = await base44.entities.GithubEvent.filter(
+    { delivery_id: deliveryId },
+    { limit: 1 },
+  );
+  return (Array.isArray(page) ? page : (page?.items ?? []))[0] ?? null;
 }
