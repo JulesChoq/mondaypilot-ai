@@ -1,4 +1,5 @@
 import { statusTone } from "@/lib/status";
+import { ALL_DEPARTMENTS, UNASSIGNED_DEPARTMENT } from "@/lib/departments";
 import { loadHolidayCalendar } from "@/lib/holidays.server";
 
 const pageItems = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
@@ -15,8 +16,8 @@ export function isBriefFresh(brief) {
   return Date.now() - time < MAX_AGE_MS;
 }
 
-export async function loadLatestBrief(base44) {
-  const page = await base44.entities.DailyBrief.filter({}, { sort: "-generated_at", limit: 1 });
+export async function loadLatestBrief(base44, department = ALL_DEPARTMENTS) {
+  const page = await base44.entities.DailyBrief.filter({ department }, { sort: "-generated_at", limit: 1 });
   return pageItems(page)[0] ?? null;
 }
 
@@ -103,10 +104,11 @@ const RESPONSE_SCHEMA = {
   required: ["headline", "summary", "actions"],
 };
 
-export async function generateBrief(base44) {
+export async function generateBrief(base44, department = ALL_DEPARTMENTS) {
+  const scope = department === ALL_DEPARTMENTS ? {} : { department };
   const [boardPage, itemPage, calendar] = await Promise.all([
-    base44.entities.Board.filter({}, { sort: "-item_count", limit: 40 }),
-    base44.entities.MondayItem.filter({}, { sort: "due_date", limit: 500 }),
+    base44.entities.Board.filter(scope, { sort: "-item_count", limit: 40 }),
+    base44.entities.MondayItem.filter(scope, { sort: "due_date", limit: 500 }),
     loadHolidayCalendar(),
   ]);
 
@@ -118,7 +120,9 @@ export async function generateBrief(base44) {
 
   const prompt = [
     "You are the operations analyst for MondayPilot, a Monday.com portfolio dashboard.",
-    `Write this morning's portfolio brief for the leadership team. Today is ${snapshot.today} (UTC).`,
+    department === ALL_DEPARTMENTS
+      ? `Write this morning's portfolio brief for the leadership team. Today is ${snapshot.today} (UTC).`
+      : `Write this morning's brief for the ${department} team, covering only their boards. Today is ${snapshot.today} (UTC).`,
     "",
     "Rules:",
     "- Ground every claim in the DATA below. Never invent boards, people, dates or numbers.",
@@ -150,5 +154,28 @@ export async function generateBrief(base44) {
     generated_at: new Date().toISOString(),
     boards_covered: snapshot.totals.boards,
     items_covered: snapshot.totals.items,
+    department,
   });
+}
+
+// One company-wide brief for admins, plus one per department so each team reads its own work.
+const MAX_DEPARTMENT_BRIEFS = 10;
+
+export async function generateBriefs(base44) {
+  const boards = pageItems(await base44.entities.Board.filter({}, { limit: 200 }));
+  const departments = [
+    ...new Set(
+      boards
+        .map((board) => String(board.department ?? "").trim())
+        .filter((name) => name && name !== UNASSIGNED_DEPARTMENT),
+    ),
+  ].slice(0, MAX_DEPARTMENT_BRIEFS);
+
+  const company = await generateBrief(base44, ALL_DEPARTMENTS);
+  if (!company) return null;
+
+  for (const department of departments) {
+    await generateBrief(base44, department);
+  }
+  return company;
 }

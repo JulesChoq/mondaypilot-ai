@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import AppShell from "@/components/shell/AppShell";
 import GithubSettings from "@/components/settings/GithubSettings";
+import Departments from "@/components/settings/Departments";
 import { useAuth } from "@/lib/AuthContext";
 import useAuthedData from "@/lib/useAuthedData";
 import { getSettings } from "@/lib/server-fns";
@@ -51,6 +52,7 @@ function SettingsPanels() {
   return (
     <div className="mt-8 max-w-2xl">
       <GithubSettings github={settings.data?.github} onSaved={settings.reload} />
+      <Departments />
     </div>
   );
 }

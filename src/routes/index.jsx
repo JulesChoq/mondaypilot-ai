@@ -7,6 +7,7 @@ import BoardCard from "@/components/dashboard/BoardCard";
 import DailyBriefCard from "@/components/dashboard/DailyBriefCard";
 import LastSynced from "@/components/dashboard/LastSynced";
 import SetupNotice from "@/components/dashboard/SetupNotice";
+import DepartmentNotice from "@/components/dashboard/DepartmentNotice";
 import useAuthedData from "@/lib/useAuthedData";
 import { getDashboard } from "@/lib/server-fns";
 import { SCORE_COLORS, breakdownSegments } from "@/lib/status";
@@ -45,10 +46,12 @@ function Dashboard() {
     conflicts: board.conflicts ?? [],
   }));
   const kpis = data?.kpis;
-  const needsSetup = !loading && !error && boards.length === 0;
+  const viewer = data?.viewer;
+  const noDepartment = Boolean(viewer && !viewer.isAdmin && !viewer.department);
+  const needsSetup = !loading && !error && boards.length === 0 && !noDepartment;
 
   return (
-    <AppShell status={boards.length > 0 ? "Live data" : "Setup needed"}>
+    <AppShell status={boards.length > 0 ? "Live data" : noDepartment ? "No department" : "Setup needed"}>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Overview</p>
@@ -80,6 +83,12 @@ function Dashboard() {
       {needsSetup ? (
         <div className="mt-8">
           <SetupNotice />
+        </div>
+      ) : null}
+
+      {!loading && noDepartment ? (
+        <div className="mt-8">
+          <DepartmentNotice />
         </div>
       ) : null}
 

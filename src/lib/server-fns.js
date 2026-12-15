@@ -3,7 +3,8 @@ import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
 import { isMondayConnected, mondayStatus, syncMondayBoards } from "@/lib/monday.server";
 import { loadHolidayCalendar, loadHolidayOverlap } from "@/lib/holidays.server";
-import { generateBrief, loadLatestBrief } from "@/lib/daily-brief.server";
+import { generateBriefs, loadLatestBrief } from "@/lib/daily-brief.server";
+import { ALL_DEPARTMENTS, UNASSIGNED_DEPARTMENT } from "@/lib/departments";
 import {
   WEBHOOK_EVENTS,
   loadMondayWebhookStatus,
@@ -97,12 +98,15 @@ export const getDashboard = createServerFn({ method: "GET" })
   .middleware([requireUser])
   .handler(async ({ context }) => {
     const base44 = context.getBase44();
+    // Admins read the company-wide brief; everyone else reads the brief for their own department.
+    const isAdmin = context.user?.role === "admin";
+    const department = String(context.user?.department ?? "").trim();
     const [boardPage, syncPage, healthPage, calendar, brief] = await Promise.all([
       base44.entities.Board.filter({}, { sort: "-item_count", limit: 40 }),
       base44.entities.SyncLog.filter({}, { sort: "-created_date", limit: 1 }),
       base44.entities.MondayItem.filter({}, { sort: "due_date", limit: 500 }),
       loadHolidayCalendar(),
-      loadLatestBrief(base44),
+      loadLatestBrief(base44, isAdmin ? ALL_DEPARTMENTS : department),
     ]);
 
     const itemsByBoard = new Map();
@@ -137,6 +141,7 @@ export const getDashboard = createServerFn({ method: "GET" })
         ).length,
       },
       kpis: { ...totalsByTone(boards), score, scoreLabel: healthLabel(score) },
+      viewer: { isAdmin, department },
     };
   });
 
@@ -145,7 +150,7 @@ export const generateDailyBrief = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     requireAdmin(context);
     try {
-      return await generateBrief(context.getBase44().asServiceRole);
+      return await generateBriefs(context.getBase44().asServiceRole);
     } catch {
       return null;
     }
@@ -268,4 +273,84 @@ export const getIntegrationStatus = createServerFn({ method: "GET" })
       boardCount,
       lastSync: pageItems(syncPage)[0] ?? null,
     };
+  });
+
+// Department access: each person only sees their department's boards, items and briefs.
+// The user field is locked in the entity rules, so only an admin can set it, from here.
+export const getDepartmentSettings = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    requireAdmin(context);
+    const service = context.getBase44().asServiceRole;
+    const [boardPage, users] = await Promise.all([
+      service.entities.Board.filter({}, { sort: "name", limit: 200 }),
+      service.entities.User.list(),
+    ]);
+
+    const boards = pageItems(boardPage).map((board) => ({
+      id: board.id,
+      mondayBoardId: board.monday_board_id,
+      name: board.name,
+      department: String(board.department ?? "").trim() || UNASSIGNED_DEPARTMENT,
+    }));
+
+    const people = users.map((person) => ({
+      id: person.id,
+      name: person.full_name || person.email,
+      email: person.email,
+      role: person.role,
+      department: String(person.department ?? "").trim(),
+    }));
+
+    const departments = [
+      ...new Set(
+        [...boards.map((board) => board.department), ...people.map((person) => person.department)].filter(
+          (name) => name && name !== UNASSIGNED_DEPARTMENT,
+        ),
+      ),
+    ].sort();
+
+    return { boards, users: people, departments };
+  });
+
+export const assignBoardDepartment = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      boardId: z.string().min(1).max(64),
+      department: z.string().trim().max(80),
+    }),
+  )
+  .handler(async ({ data, context }) => {
+    requireAdmin(context);
+    const service = context.getBase44().asServiceRole;
+    const department = data.department || UNASSIGNED_DEPARTMENT;
+
+    const board = await service.entities.Board.get(data.boardId);
+    if (!board) throw Object.assign(new Error("Board not found"), { status: 404 });
+
+    await service.entities.Board.update(board.id, { department });
+    // Items carry the board's department so their reads are scoped the same way.
+    await service.entities.MondayItem.updateMany(
+      { board_id: board.monday_board_id },
+      { $set: { department } },
+    );
+
+    return { department };
+  });
+
+export const assignUserDepartment = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      userId: z.string().min(1).max(64),
+      department: z.string().trim().max(80),
+    }),
+  )
+  .handler(async ({ data, context }) => {
+    requireAdmin(context);
+    await context.getBase44().asServiceRole.entities.User.update(data.userId, {
+      department: data.department,
+    });
+    return { department: data.department };
   });

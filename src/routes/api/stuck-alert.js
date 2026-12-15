@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { requireUserRoute } from "@/lib/auth-middleware";
 import { statusTone } from "@/lib/status";
+import { UNASSIGNED_DEPARTMENT } from "@/lib/departments";
 
 const pageItems = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
 
@@ -43,6 +44,7 @@ export const Route = createFileRoute("/api/stuck-alert")({
               board_name: item.board_name,
               status_label: item.status_label ?? "",
               alerted_at: new Date().toISOString(),
+              department: item.department || UNASSIGNED_DEPARTMENT,
             })),
           );
         }
