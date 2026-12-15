@@ -56,7 +56,10 @@ function Dashboard() {
   const needsSetup = !loading && !error && boards.length === 0 && !noDepartment && !preview;
 
   return (
-    <AppShell status={boards.length > 0 ? "Live data" : noDepartment ? "No department" : "Setup needed"}>
+    <AppShell
+      preview
+      status={boards.length > 0 ? "Live data" : noDepartment ? "No department" : "Setup needed"}
+    >
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Overview</p>
