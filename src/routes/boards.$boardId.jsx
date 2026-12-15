@@ -41,11 +41,11 @@ function BoardDetail() {
   return (
     <AppShell status={board ? board.name : undefined}>
       <Link
-        to="/boards"
+        to="/"
         className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.8} />
-        All boards
+        Back to dashboard
       </Link>
 
       {loading ? <div className="panel mt-6 h-[240px] animate-pulse" /> : null}
