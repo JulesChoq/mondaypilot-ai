@@ -5,7 +5,6 @@ import {
   ChevronRight,
   GitPullRequest,
   LayoutDashboard,
-  Table2,
 } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import ThemeToggle from "./ThemeToggle";
@@ -13,7 +12,6 @@ import AccountMenu from "./AccountMenu";
 
 export const NAV = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/boards", label: "Boards", icon: Table2 },
   { to: "/pull-requests", label: "Pull requests", icon: GitPullRequest, adminOnly: true },
 ];
 
