@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { base44 } from "@/api/base44Client";
 import AppShell from "@/components/shell/AppShell";
@@ -8,7 +8,7 @@ import DailyBriefCard from "@/components/dashboard/DailyBriefCard";
 import LastSynced from "@/components/dashboard/LastSynced";
 import SetupNotice from "@/components/dashboard/SetupNotice";
 import DepartmentNotice from "@/components/dashboard/DepartmentNotice";
-import DepartmentPreview from "@/components/dashboard/DepartmentPreview";
+import { usePreviewDepartment } from "@/lib/previewDepartment";
 import useAuthedData from "@/lib/useAuthedData";
 import { getDashboard } from "@/lib/server-fns";
 import { SCORE_COLORS, breakdownSegments } from "@/lib/status";
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Dashboard() {
-  const [preview, setPreview] = useState("");
+  const { preview, setPreview } = usePreviewDepartment();
   const { data, loading, error, reload } = useAuthedData(
     () => getDashboard({ data: { department: preview } }),
     [preview],
@@ -68,13 +68,6 @@ function Dashboard() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          {viewer?.isAdmin ? (
-            <DepartmentPreview
-              departments={data?.departments ?? []}
-              value={preview}
-              onChange={setPreview}
-            />
-          ) : null}
           <LastSynced lastSync={data?.lastSync} live={data?.liveSync?.liveBoards > 0} />
         </div>
       </div>

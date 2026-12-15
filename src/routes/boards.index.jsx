@@ -4,6 +4,7 @@ import BoardCard from "@/components/dashboard/BoardCard";
 import LastSynced from "@/components/dashboard/LastSynced";
 import DepartmentNotice from "@/components/dashboard/DepartmentNotice";
 import useAuthedData from "@/lib/useAuthedData";
+import { usePreviewDepartment } from "@/lib/previewDepartment";
 import { getDashboard } from "@/lib/server-fns";
 import { breakdownSegments } from "@/lib/status";
 
@@ -14,7 +15,11 @@ export const Route = createFileRoute("/boards/")({
 });
 
 function Boards() {
-  const { data, loading, error } = useAuthedData(getDashboard);
+  const { preview } = usePreviewDepartment();
+  const { data, loading, error } = useAuthedData(
+    () => getDashboard({ data: { department: preview } }),
+    [preview],
+  );
   const boards = (data?.boards ?? []).map((board) => ({
     id: board.monday_board_id,
     name: board.name,

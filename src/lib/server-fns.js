@@ -166,16 +166,36 @@ export const generateDailyBrief = createServerFn({ method: "POST" })
     }
   });
 
+// The department list behind an admin's "preview as" control.
+export const getPreviewDepartments = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    if (context.user?.role !== "admin") return [];
+    const list = await context.getBase44().entities.Board.list({ distinct: "department" });
+    return (list?.items ?? [])
+      .map((name) => String(name ?? "").trim())
+      .filter((name) => name && name !== UNASSIGNED_DEPARTMENT)
+      .sort();
+  });
+
 export const getBoardDetail = createServerFn({ method: "GET" })
   .middleware([requireUser])
-  .validator(z.object({ boardId: z.string().min(1).max(64) }))
+  .validator(
+    z.object({
+      boardId: z.string().min(1).max(64),
+      department: z.string().max(80).optional(),
+    }),
+  )
   .handler(async ({ data, context }) => {
     const base44 = context.getBase44();
+    // An admin previewing a department sees that department's boards only, here too.
+    const preview = context.user?.role === "admin" ? String(data.department ?? "").trim() : "";
     const boards = pageItems(
       await base44.entities.Board.filter({ monday_board_id: data.boardId }, { limit: 1 }),
     );
     const board = boards[0];
     if (!board) return null;
+    if (preview && String(board.department ?? "").trim() !== preview) return null;
 
     const items = pageItems(
       await base44.entities.MondayItem.filter(
