@@ -56,7 +56,9 @@ export default function GithubPipeline({ pipeline }) {
           <p className="mt-1">
             In GitHub → Settings → Webhooks: payload URL above, content type application/json,
             secret = the value of GITHUB_WEBHOOK_SECRET.{" "}
-            {ready ? "Secret is set." : "Secret is not set yet."}
+            {ready
+              ? "Secret is set."
+              : "Secret is not set yet: add GITHUB_WEBHOOK_SECRET on the dashboard's Secrets page, then paste the same value in GitHub. Until then this endpoint answers “secret not configured” and records nothing."}
           </p>
         </div>
         <div>
