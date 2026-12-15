@@ -31,7 +31,7 @@ export default function PreviewFloater() {
     preview && !departments.includes(preview) ? [...departments, preview].sort() : departments;
 
   return (
-    <div className="fixed right-5 top-4 z-40 hidden items-center gap-1.5 rounded-full border border-border/80 bg-card/90 py-1 pl-3 pr-1.5 shadow-sm backdrop-blur lg:flex">
+    <div className="flex items-center gap-1.5 rounded-full border border-border/80 bg-card/90 py-1 pl-3 pr-1.5 shadow-sm backdrop-blur">
       <DepartmentPreview departments={options} value={preview} onChange={setPreview} />
       {preview ? (
         <button

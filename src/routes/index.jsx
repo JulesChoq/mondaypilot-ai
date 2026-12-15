@@ -8,6 +8,7 @@ import DailyBriefCard from "@/components/dashboard/DailyBriefCard";
 import LastSynced from "@/components/dashboard/LastSynced";
 import SetupNotice from "@/components/dashboard/SetupNotice";
 import DepartmentNotice from "@/components/dashboard/DepartmentNotice";
+import PreviewFloater from "@/components/shell/PreviewFloater";
 import { usePreviewDepartment } from "@/lib/previewDepartment";
 import useAuthedData from "@/lib/useAuthedData";
 import { getDashboard } from "@/lib/server-fns";
@@ -62,7 +63,6 @@ function Dashboard() {
 
   return (
     <AppShell
-      preview
       status={boards.length > 0 ? "Live data" : noDepartment ? "No department" : "Setup needed"}
     >
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -76,6 +76,7 @@ function Dashboard() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
+          <PreviewFloater />
           <LastSynced lastSync={data?.lastSync} live={data?.liveSync?.liveBoards > 0} />
         </div>
       </div>

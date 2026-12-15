@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import AssistantProvider from "@/components/assistant/AssistantProvider";
-import PreviewFloater from "./PreviewFloater";
 import Sidebar from "./Sidebar";
 import MobileNav from "./MobileNav";
 
 const COLLAPSE_KEY = "mondaypilot-sidebar";
 
-export default function AppShell({ children, status, preview = false }) {
+export default function AppShell({ children, status }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
 
@@ -38,7 +37,6 @@ export default function AppShell({ children, status, preview = false }) {
 
         <Sidebar status={status} collapsed={collapsed} onToggle={toggleSidebar} />
         <MobileNav status={status} open={mobileOpen} onOpenChange={setMobileOpen} />
-        {preview ? <PreviewFloater /> : null}
 
         <div
           className={[
@@ -46,12 +44,7 @@ export default function AppShell({ children, status, preview = false }) {
             collapsed ? "lg:pl-[76px]" : "lg:pl-[248px]",
           ].join(" ")}
         >
-          <main
-            className={[
-              "mx-auto max-w-[1360px] px-5 pb-24 pt-6 lg:px-10",
-              preview ? "lg:pt-16" : "lg:pt-10",
-            ].join(" ")}
-          >
+          <main className="mx-auto max-w-[1360px] px-5 pb-24 pt-6 lg:px-10 lg:pt-10">
             {children}
           </main>
         </div>
