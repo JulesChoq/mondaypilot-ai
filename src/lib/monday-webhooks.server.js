@@ -6,7 +6,7 @@ const WEBHOOK_BASE = "https://pilot-monday-flow.base44.app";
 const WEBHOOK_PATH = "/api/public-routes/monday-sync";
 // Monday does not sign its payloads, so the URL carries a shared key. It is read from the
 // secret store, never from the source, so the endpoint cannot be driven by guesswork.
-const webhookKey = () => String(secrets.get("MONDAY_WEBHOOK_KEY") ?? "").trim();
+const webhookKey = () => String(secrets.get("MONDAY_WEBHOOK_SECRET") ?? "").trim();
 // Monday signs board-webhook requests with the monday app's Signing Secret (HS256 JWT in Authorization).
 const signingSecret = () => String(secrets.get("MONDAY_SIGNING_SECRET") ?? "").trim();
 
