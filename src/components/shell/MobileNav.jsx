@@ -23,7 +23,7 @@ export default function MobileNav({ status, open, onOpenChange }) {
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent side="left" className="w-[268px] border-r border-border/70 bg-card px-4 py-5">
           <SheetTitle className="sr-only">Navigation</SheetTitle>
-          <SidebarContent status={status} onNavigate={() => onOpenChange(false)} />
+          <SidebarContent status={status} onNavigate={() => onOpenChange(false)} inlineAccount />
         </SheetContent>
       </Sheet>
     </header>

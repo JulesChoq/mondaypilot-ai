@@ -5,19 +5,16 @@ import {
   ChevronRight,
   GitPullRequest,
   LayoutDashboard,
-  Plug,
-  Settings,
   Table2,
 } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import ThemeToggle from "./ThemeToggle";
+import AccountMenu from "./AccountMenu";
 
 export const NAV = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
   { to: "/boards", label: "Boards", icon: Table2 },
   { to: "/pull-requests", label: "Pull requests", icon: GitPullRequest, adminOnly: true },
-  { to: "/integrations", label: "Integrations", icon: Plug },
-  { to: "/settings", label: "Settings", icon: Settings },
 ];
 
 function navClass(active, collapsed) {
@@ -33,7 +30,7 @@ function navClass(active, collapsed) {
 const toggleButton =
   "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border/70 text-muted-foreground transition-colors duration-300 hover:border-primary/40 hover:text-foreground";
 
-export function SidebarContent({ status, onNavigate, collapsed = false, onToggle }) {
+export function SidebarContent({ status, onNavigate, collapsed = false, onToggle, inlineAccount = false }) {
   const { user } = useAuth();
   const items = NAV.filter((item) => !item.adminOnly || user?.role === "admin");
 
@@ -113,6 +110,8 @@ export function SidebarContent({ status, onNavigate, collapsed = false, onToggle
             </button>
           ) : null}
         </div>
+
+        <AccountMenu collapsed={collapsed} onNavigate={onNavigate} inline={inlineAccount} />
       </div>
     </div>
   );
