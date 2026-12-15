@@ -96,17 +96,21 @@ function boardHolidayConflicts(items = [], calendar) {
 
 export const getDashboard = createServerFn({ method: "GET" })
   .middleware([requireUser])
-  .handler(async ({ context }) => {
+  .handler(async ({ data, context }) => {
     const base44 = context.getBase44();
     // Admins read the company-wide brief; everyone else reads the brief for their own department.
     const isAdmin = context.user?.role === "admin";
     const department = String(context.user?.department ?? "").trim();
-    const [boardPage, syncPage, healthPage, calendar, brief] = await Promise.all([
-      base44.entities.Board.filter({}, { sort: "-item_count", limit: 40 }),
+    // An admin can preview the dashboard as one department, to see exactly what that team sees.
+    const preview = isAdmin ? String(data?.department ?? "").trim().slice(0, 80) : "";
+    const scope = preview ? { department: preview } : {};
+    const [boardPage, syncPage, healthPage, calendar, brief, departmentList] = await Promise.all([
+      base44.entities.Board.filter(scope, { sort: "-item_count", limit: 40 }),
       base44.entities.SyncLog.filter({}, { sort: "-created_date", limit: 1 }),
-      base44.entities.MondayItem.filter({}, { sort: "due_date", limit: 500 }),
+      base44.entities.MondayItem.filter(scope, { sort: "due_date", limit: 500 }),
       loadHolidayCalendar(),
-      loadLatestBrief(base44, isAdmin ? ALL_DEPARTMENTS : department),
+      loadLatestBrief(base44, isAdmin ? preview || ALL_DEPARTMENTS : department),
+      isAdmin ? base44.entities.Board.list({ distinct: "department" }) : Promise.resolve(null),
     ]);
 
     const itemsByBoard = new Map();
@@ -141,7 +145,11 @@ export const getDashboard = createServerFn({ method: "GET" })
         ).length,
       },
       kpis: { ...totalsByTone(boards), score, scoreLabel: healthLabel(score) },
-      viewer: { isAdmin, department },
+      viewer: { isAdmin, department, preview },
+      departments: (departmentList?.items ?? [])
+        .map((name) => String(name ?? "").trim())
+        .filter((name) => name && name !== UNASSIGNED_DEPARTMENT)
+        .sort(),
     };
   });
 

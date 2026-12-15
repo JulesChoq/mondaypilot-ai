@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { base44 } from "@/api/base44Client";
 import AppShell from "@/components/shell/AppShell";
@@ -8,6 +8,7 @@ import DailyBriefCard from "@/components/dashboard/DailyBriefCard";
 import LastSynced from "@/components/dashboard/LastSynced";
 import SetupNotice from "@/components/dashboard/SetupNotice";
 import DepartmentNotice from "@/components/dashboard/DepartmentNotice";
+import DepartmentPreview from "@/components/dashboard/DepartmentPreview";
 import useAuthedData from "@/lib/useAuthedData";
 import { getDashboard } from "@/lib/server-fns";
 import { SCORE_COLORS, breakdownSegments } from "@/lib/status";
@@ -27,7 +28,11 @@ export const Route = createFileRoute("/")({
 });
 
 function Dashboard() {
-  const { data, loading, error, reload } = useAuthedData(getDashboard);
+  const [preview, setPreview] = useState("");
+  const { data, loading, error, reload } = useAuthedData(
+    () => getDashboard({ data: { department: preview } }),
+    [preview],
+  );
 
   // A Monday change reaches us as a webhook, which writes a sync log entry: reload on it.
   useEffect(() => {
@@ -48,7 +53,7 @@ function Dashboard() {
   const kpis = data?.kpis;
   const viewer = data?.viewer;
   const noDepartment = Boolean(viewer && !viewer.isAdmin && !viewer.department);
-  const needsSetup = !loading && !error && boards.length === 0 && !noDepartment;
+  const needsSetup = !loading && !error && boards.length === 0 && !noDepartment && !preview;
 
   return (
     <AppShell status={boards.length > 0 ? "Live data" : noDepartment ? "No department" : "Setup needed"}>
@@ -62,8 +67,32 @@ function Dashboard() {
             Every ongoing project in one place, so you always know what's moving and what needs attention.
           </p>
         </div>
-        <LastSynced lastSync={data?.lastSync} live={data?.liveSync?.liveBoards > 0} />
+        <div className="flex flex-wrap items-center gap-3">
+          {viewer?.isAdmin ? (
+            <DepartmentPreview
+              departments={data?.departments ?? []}
+              value={preview}
+              onChange={setPreview}
+            />
+          ) : null}
+          <LastSynced lastSync={data?.lastSync} live={data?.liveSync?.liveBoards > 0} />
+        </div>
       </div>
+
+      {preview ? (
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/[0.06] px-4 py-2">
+          <p className="text-[12px] text-foreground">
+            Previewing the {preview} view — exactly what a {preview} team member sees.
+          </p>
+          <button
+            type="button"
+            onClick={() => setPreview("")}
+            className="text-[12px] font-medium text-primary underline-offset-4 hover:underline"
+          >
+            Exit preview
+          </button>
+        </div>
+      ) : null}
 
       {error ? (
         <p className="panel mt-8 p-5 text-[13px] text-muted-foreground">{error}</p>
