@@ -3,16 +3,19 @@ import {
   Activity,
   ChevronLeft,
   ChevronRight,
+  GitPullRequest,
   LayoutDashboard,
   Plug,
   Settings,
   Table2,
 } from "lucide-react";
+import { useAuth } from "@/lib/AuthContext";
 import ThemeToggle from "./ThemeToggle";
 
 export const NAV = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
   { to: "/boards", label: "Boards", icon: Table2 },
+  { to: "/pull-requests", label: "Pull requests", icon: GitPullRequest, adminOnly: true },
   { to: "/integrations", label: "Integrations", icon: Plug },
   { to: "/settings", label: "Settings", icon: Settings },
 ];
@@ -31,6 +34,9 @@ const toggleButton =
   "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border/70 text-muted-foreground transition-colors duration-300 hover:border-primary/40 hover:text-foreground";
 
 export function SidebarContent({ status, onNavigate, collapsed = false, onToggle }) {
+  const { user } = useAuth();
+  const items = NAV.filter((item) => !item.adminOnly || user?.role === "admin");
+
   return (
     <div className="flex h-full flex-col">
       <Link
@@ -56,7 +62,7 @@ export function SidebarContent({ status, onNavigate, collapsed = false, onToggle
             Workspace
           </p>
         )}
-        {NAV.map(({ to, label, icon: Icon }) => (
+        {items.map(({ to, label, icon: Icon }) => (
           <Link
             key={to}
             to={to}
