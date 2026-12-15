@@ -7,8 +7,9 @@ import LastSynced from "@/components/dashboard/LastSynced";
 import MondayLiveSync from "@/components/integrations/MondayLiveSync";
 import MondayConnectorStatus from "@/components/integrations/MondayConnectorStatus";
 import AddIntegrationDialog from "@/components/integrations/AddIntegrationDialog";
+import GithubPipeline from "@/components/integrations/GithubPipeline";
 import useAuthedData from "@/lib/useAuthedData";
-import { getHolidays, getIntegrationStatus } from "@/lib/server-fns";
+import { getGithubPipeline, getHolidays, getIntegrationStatus } from "@/lib/server-fns";
 import { relativeTime } from "@/lib/format";
 
 export const Route = createFileRoute("/integrations")({
@@ -21,6 +22,7 @@ export const Route = createFileRoute("/integrations")({
 function Integrations() {
   const status = useAuthedData(getIntegrationStatus);
   const holidays = useAuthedData(getHolidays);
+  const pipeline = useAuthedData(getGithubPipeline);
   const monday = status.data;
 
   return (
@@ -67,6 +69,18 @@ function Integrations() {
             </>
           ) : null}
         </IntegrationCard>
+      </div>
+
+      <div className="mt-10">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="font-display text-[22px] tracking-tight">GitHub pipeline</h2>
+          <span className="text-[11px] text-muted-foreground">
+            Backup · pull-request gate · webhook
+          </span>
+        </div>
+        <div className="mt-3">
+          <GithubPipeline pipeline={pipeline} />
+        </div>
       </div>
 
       <div className="mt-10">

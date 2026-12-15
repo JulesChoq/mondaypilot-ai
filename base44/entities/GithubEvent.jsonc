@@ -1,0 +1,95 @@
+{
+  "name": "GithubEvent",
+  "type": "object",
+  "properties": {
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "pull_request",
+        "pull_request_review",
+        "push",
+        "ping",
+        "other"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "gray",
+        "green",
+        "gray"
+      ],
+      "description": "GitHub event that arrived at the webhook"
+    },
+    "action": {
+      "type": "string",
+      "description": "Action inside the event, e.g. opened, closed, review_requested"
+    },
+    "repo": {
+      "type": "string",
+      "description": "owner/repository the event came from"
+    },
+    "pr_number": {
+      "type": "number",
+      "description": "Pull request number, when the event is about a pull request"
+    },
+    "pr_title": {
+      "type": "string",
+      "description": "Pull request title, or the pushed ref for a push event"
+    },
+    "actor": {
+      "type": "string",
+      "description": "GitHub user who caused the event"
+    },
+    "branch": {
+      "type": "string",
+      "description": "Head branch of the pull request"
+    },
+    "merged": {
+      "type": "boolean",
+      "description": "Whether the pull request was merged"
+    },
+    "url": {
+      "type": "string",
+      "description": "Link back to the pull request on GitHub"
+    },
+    "received_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the webhook reached the app"
+    }
+  },
+  "required": [
+    "event_type"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
