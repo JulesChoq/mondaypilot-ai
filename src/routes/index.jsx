@@ -17,7 +17,7 @@ export const Route = createFileRoute("/")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "MondayPilot · Company Portfolio Dashboard" },
+      { title: "MondayPilot · Project Hub" },
       {
         name: "description",
         content: "Live metrics across every Monday.com board, with a daily AI brief on top of the data.",
@@ -52,6 +52,11 @@ function Dashboard() {
   }));
   const kpis = data?.kpis;
   const viewer = data?.viewer;
+  const pageTitle = !viewer
+    ? "Dashboard"
+    : viewer.isAdmin
+      ? "Company Portfolio"
+      : "Department Project Hub";
   const noDepartment = Boolean(viewer && !viewer.isAdmin && !viewer.department);
   const needsSetup = !loading && !error && boards.length === 0 && !noDepartment && !preview;
 
@@ -64,7 +69,7 @@ function Dashboard() {
         <div>
           <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Overview</p>
           <h1 className="mt-2 font-display text-[32px] leading-[1.05] tracking-tight sm:text-[42px]">
-            Company Portfolio Dashboard
+            {pageTitle}
           </h1>
           <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-muted-foreground">
             Every ongoing project in one place, so you always know what's moving and what needs attention.
