@@ -1,19 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import {
-  Activity,
-  ChevronLeft,
-  ChevronRight,
-  GitPullRequest,
-  LayoutDashboard,
-} from "lucide-react";
+import { Activity, ChevronLeft, ChevronRight, LayoutDashboard } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import ThemeToggle from "./ThemeToggle";
 import AccountMenu from "./AccountMenu";
 
-export const NAV = [
-  { to: "/", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/pull-requests", label: "Pull requests", icon: GitPullRequest, adminOnly: true },
-];
+export const NAV = [{ to: "/", label: "Dashboard", icon: LayoutDashboard }];
 
 function navClass(active, collapsed) {
   return [
