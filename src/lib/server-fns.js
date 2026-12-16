@@ -11,7 +11,6 @@ import {
   registerMondayWebhooks,
 } from "@/lib/monday-webhooks.server";
 import { githubSecret } from "@/lib/github-webhooks.server";
-import { githubJson } from "@/lib/github-api.server";
 import { statusTone, totalsByTone } from "@/lib/status";
 
 const pageItems = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
@@ -427,81 +426,4 @@ export const getGithubActivity = createServerFn({ method: "GET" })
       .getBase44()
       .entities.GithubEvent.filter({}, { sort: "-received_at", limit: 25 });
     return { events: pageItems(page), webhookReady: Boolean(githubSecret()) };
-  });
-
-// Pull requests: admins read what is waiting on the repository and approve it on GitHub itself.
-export const getPullRequests = createServerFn({ method: "GET" })
-  .middleware([requireUser])
-  .handler(async ({ context }) => {
-    requireAdmin(context);
-    const records = pageItems(
-      await context.getBase44().entities.AppSettings.list("-created_date", 1),
-    );
-    const settings = records[0] ?? null;
-    const repo = String(settings?.github_repo ?? "").trim();
-    if (!repo) return { configured: false, pulls: [] };
-
-    const branch = settings?.github_branch || "main";
-    const required = settings?.github_approvals ?? 1;
-
-    const [me, openPulls] = await Promise.all([
-      githubJson(context, "/user"),
-      githubJson(context, `/repos/${repo}/pulls?state=open&per_page=10&sort=updated&direction=desc`),
-    ]);
-
-    const pulls = await Promise.all(
-      (Array.isArray(openPulls) ? openPulls : []).map(async (pull) => {
-        const reviews = await githubJson(
-          context,
-          `/repos/${repo}/pulls/${pull.number}/reviews?per_page=100`,
-        );
-        const list = Array.isArray(reviews) ? reviews : [];
-        const approvals = list.filter((review) => review.state === "APPROVED");
-
-        return {
-          number: pull.number,
-          title: pull.title,
-          author: pull.user?.login ?? "",
-          url: pull.html_url,
-          head: pull.head?.ref ?? "",
-          base: pull.base?.ref ?? "",
-          draft: Boolean(pull.draft),
-          approvals: approvals.length,
-          approvedBy: approvals.map((review) => review.user?.login).filter(Boolean),
-          changesRequested: list.some((review) => review.state === "CHANGES_REQUESTED"),
-          isMine: pull.user?.login === me?.login,
-        };
-      }),
-    );
-
-    return { configured: true, repo, branch, required, viewer: me?.login ?? "", pulls };
-  });
-
-export const approvePullRequest = createServerFn({ method: "POST" })
-  .middleware([requireUser])
-  .validator(
-    z.object({
-      number: z.coerce.number().int().positive(),
-      comment: z.string().max(1000).default(""),
-    }),
-  )
-  .handler(async ({ data, context }) => {
-    requireAdmin(context);
-    const records = pageItems(
-      await context.getBase44().entities.AppSettings.list("-created_date", 1),
-    );
-    const repo = String(records[0]?.github_repo ?? "").trim();
-    if (!repo) {
-      throw Object.assign(new Error("Set the repository in Settings first"), { status: 400 });
-    }
-
-    const review = { event: "APPROVE" };
-    if (data.comment.trim()) review.body = data.comment.trim();
-
-    const created = await githubJson(context, `/repos/${repo}/pulls/${data.number}/reviews`, {
-      method: "POST",
-      body: JSON.stringify(review),
-    });
-
-    return { state: created?.state ?? "APPROVED" };
   });
