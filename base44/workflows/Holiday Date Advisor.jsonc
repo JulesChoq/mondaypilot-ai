@@ -1,0 +1,91 @@
+{
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 7 * * 1-5",
+      "one_time_date": null,
+      "timezone": "America/New_York",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "name": "Holiday Date Advisor",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "holiday_date_advisor",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "scan_dates": {
+          "call": "invoke_server_route",
+          "with": {
+            "path": "/api/holiday-reschedule",
+            "method": "POST",
+            "body": {}
+          },
+          "then": "check_conflicts",
+          "x-base44": {
+            "title": "Scan due dates",
+            "description": "Finds dates landing on a weekend or public holiday"
+          }
+        }
+      },
+      {
+        "check_conflicts": {
+          "switch": [
+            {
+              "when": "${ .scan_dates.count > 0 and (.scan_dates.recipient // \"\") != \"\" }",
+              "then": "send_advice",
+              "x-base44": {
+                "title": "Dates need moving"
+              }
+            },
+            {
+              "when": "${ true }",
+              "then": "end"
+            }
+          ]
+        }
+      },
+      {
+        "send_advice": {
+          "call": "send_email",
+          "with": {
+            "template_name": "HolidayDateAdvisor",
+            "to": "${ .scan_dates.recipient }",
+            "category": "transactional",
+            "description": "Proposes the next working day for each due date that lands on a weekend or public holiday",
+            "variables": {
+              "count_label": "${ .scan_dates.count_label }",
+              "headline": "${ .scan_dates.headline }",
+              "summary": "${ .scan_dates.summary }",
+              "top_item": "${ .scan_dates.top_item }",
+              "top_meta": "${ .scan_dates.top_meta }",
+              "top_from": "${ .scan_dates.top_from }",
+              "top_to": "${ .scan_dates.top_to }",
+              "top_reason": "${ .scan_dates.top_reason }",
+              "top_shift": "${ .scan_dates.top_shift }",
+              "others_label": "${ .scan_dates.others_label }",
+              "others_list": "${ .scan_dates.others_list }"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Send date recommendations"
+          }
+        }
+      }
+    ]
+  },
+  "description": "Every weekday morning, checks due dates in the next two weeks against weekends and public holidays, then emails the next working day for each one."
+}
