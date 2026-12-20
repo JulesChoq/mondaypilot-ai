@@ -7,7 +7,7 @@ import { useAuth } from "@/lib/AuthContext";
 import useAuthedData from "@/lib/useAuthedData";
 import { getSettings } from "@/lib/server-fns";
 
-export const Route = createFileRoute("/settings")({
+export const Route = createFileRoute("/_authed/settings")({
   ssr: false,
   head: () => ({ meta: [{ title: "Settings · MondayPilot" }] }),
   component: SettingsPage,

@@ -12,7 +12,7 @@ import useAuthedData from "@/lib/useAuthedData";
 import { getGithubPipeline, getHolidays, getIntegrationStatus } from "@/lib/server-fns";
 import { relativeTime } from "@/lib/format";
 
-export const Route = createFileRoute("/integrations")({
+export const Route = createFileRoute("/_authed/integrations")({
   ssr: false,
 
   head: () => ({ meta: [{ title: "Integrations · MondayPilot" }] }),
