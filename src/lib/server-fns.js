@@ -10,7 +10,6 @@ import {
   loadMondayWebhookStatus,
   registerMondayWebhooks,
 } from "@/lib/monday-webhooks.server";
-import { githubSecret } from "@/lib/github-webhooks.server";
 import { statusTone, totalsByTone } from "@/lib/status";
 
 const pageItems = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
@@ -390,40 +389,4 @@ export const assignUserDepartment = createServerFn({ method: "POST" })
 
     await service.entities.User.update(data.userId, { department });
     return { department };
-  });
-
-// The GitHub pipeline: the repo the app backs up to, and the pull-request events its webhook recorded.
-export const getGithubPipeline = createServerFn({ method: "GET" })
-  .middleware([requireUser])
-  .handler(async ({ context }) => {
-    const base44 = context.getBase44();
-    const isAdmin = context.user?.role === "admin";
-    // Webhook activity is a governance log: admins read it, everyone else never asks for it.
-    const [eventsPage, settingsPage] = await Promise.all([
-      isAdmin
-        ? base44.entities.GithubEvent.filter({}, { sort: "-received_at", limit: 8 })
-        : Promise.resolve(null),
-      isAdmin ? base44.entities.AppSettings.list("-created_date", 1) : Promise.resolve(null),
-    ]);
-    const settings = pageItems(settingsPage ?? [])[0] ?? null;
-
-    return {
-      events: pageItems(eventsPage ?? []),
-      canViewEvents: isAdmin,
-      repo: settings?.github_repo ?? "",
-      branch: settings?.github_branch || "main",
-      approvals: settings?.github_approvals ?? 1,
-      webhookReady: Boolean(githubSecret()),
-    };
-  });
-
-// The delivery log behind the admin-only GitHub activity section in Settings.
-export const getGithubActivity = createServerFn({ method: "GET" })
-  .middleware([requireUser])
-  .handler(async ({ context }) => {
-    requireAdmin(context);
-    const page = await context
-      .getBase44()
-      .entities.GithubEvent.filter({}, { sort: "-received_at", limit: 25 });
-    return { events: pageItems(page), webhookReady: Boolean(githubSecret()) };
   });
