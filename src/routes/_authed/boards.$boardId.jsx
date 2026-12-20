@@ -10,7 +10,7 @@ import { getBoardDetail } from "@/lib/server-fns";
 import { breakdownSegments, englishStatus } from "@/lib/status";
 import { initials, shortDate } from "@/lib/format";
 
-export const Route = createFileRoute("/boards/$boardId")({
+export const Route = createFileRoute("/_authed/boards/$boardId")({
   ssr: false,
   head: () => ({ meta: [{ title: "Board · MondayPilot" }] }),
   component: BoardDetail,

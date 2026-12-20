@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ChevronUp, Plug, Settings, UserRound } from "lucide-react";
+import { ChevronUp, LogOut, Plug, Settings, UserRound } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,6 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 
 // Initials for the avatar: the person's name when there is one, otherwise their email.
@@ -81,6 +82,8 @@ function AccountLinks({ onNavigate, className = "" }) {
 export default function AccountMenu({ collapsed = false, onNavigate, inline = false }) {
   const { user, isLoadingAuth } = useAuth();
   const [open, setOpen] = useState(false);
+  // Sign out and land on the sign-in page rather than the dashboard the gate would bounce from.
+  const signOut = () => base44.auth.logout(`${window.location.origin}/login`);
   const isAdmin = user?.role === "admin";
   const name = String(user?.full_name ?? "").trim();
   const email = String(user?.email ?? "").trim();
@@ -118,6 +121,14 @@ export default function AccountMenu({ collapsed = false, onNavigate, inline = fa
             open={open}
             isLoadingAuth={isLoadingAuth}
           />
+        </button>
+        <button
+          type="button"
+          onClick={signOut}
+          className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[12.5px] tracking-tight text-muted-foreground transition-colors duration-300 hover:bg-secondary hover:text-foreground"
+        >
+          <LogOut className="h-4 w-4 shrink-0 opacity-70" strokeWidth={1.7} />
+          Log out
         </button>
       </div>
     );
@@ -168,6 +179,12 @@ export default function AccountMenu({ collapsed = false, onNavigate, inline = fa
               </DropdownMenuItem>
             ))
           : null}
+
+        <DropdownMenuSeparator className="bg-border/70" />
+        <DropdownMenuItem className={itemClass} onSelect={signOut}>
+          <LogOut className="h-4 w-4 shrink-0 opacity-70" strokeWidth={1.7} />
+          Log out
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

@@ -14,7 +14,7 @@ import useAuthedData from "@/lib/useAuthedData";
 import { getDashboard } from "@/lib/server-fns";
 import { SCORE_COLORS, breakdownSegments } from "@/lib/status";
 
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute("/_authed/")({
   ssr: false,
   head: () => ({
     meta: [
