@@ -6,6 +6,7 @@ import StatCard from "@/components/dashboard/StatCard";
 import BoardCard from "@/components/dashboard/BoardCard";
 import DailyBriefCard from "@/components/dashboard/DailyBriefCard";
 import LastSynced from "@/components/dashboard/LastSynced";
+import SyncNowButton from "@/components/integrations/SyncNowButton";
 import SetupNotice from "@/components/dashboard/SetupNotice";
 import DepartmentNotice from "@/components/dashboard/DepartmentNotice";
 import PreviewFloater from "@/components/shell/PreviewFloater";
@@ -77,6 +78,7 @@ function Dashboard() {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <PreviewFloater />
+          {data?.viewer?.isAdmin ? <SyncNowButton /> : null}
           <LastSynced lastSync={data?.lastSync} />
         </div>
       </div>

@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
-import { isMondayConnected, mondayStatus } from "@/lib/monday.server";
+import { isMondayConnected, mondayStatus, runMondaySync } from "@/lib/monday.server";
 import { loadHolidayCalendar, loadHolidayOverlap } from "@/lib/holidays.server";
 import { generateBriefs, loadLatestBrief } from "@/lib/daily-brief.server";
 import { ALL_DEPARTMENTS, UNASSIGNED_DEPARTMENT } from "@/lib/departments";
@@ -270,6 +270,14 @@ export const getIntegrationStatus = createServerFn({ method: "GET" })
       boardCount,
       lastSync: pageItems(syncPage)[0] ?? null,
     };
+  });
+
+// Admin-only: refresh every mirrored board now, instead of waiting for the daily run.
+export const syncMondayNow = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    requireAdmin(context);
+    return runMondaySync(context.getBase44().asServiceRole);
   });
 
 // Department access: each person only sees their department's boards, items and briefs.

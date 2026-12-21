@@ -16,11 +16,18 @@
     },
     "boards_synced": {
       "type": "number",
-      "description": "Boards written in this run"
+      "description": "Boards refreshed in this run"
     },
     "items_synced": {
       "type": "number",
-      "description": "Items written in this run"
+      "description": "Items mirrored in this run"
+    },
+    "failed_boards": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Boards that still failed after the retry, so a partial run names exactly what is stale"
     },
     "message": {
       "type": "string",
