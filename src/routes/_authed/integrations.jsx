@@ -4,7 +4,6 @@ import AppShell from "@/components/shell/AppShell";
 import IntegrationCard from "@/components/integrations/IntegrationCard";
 import ApiSourceCard from "@/components/integrations/ApiSourceCard";
 import LastSynced from "@/components/dashboard/LastSynced";
-import MondayLiveSync from "@/components/integrations/MondayLiveSync";
 import MondayConnectorStatus from "@/components/integrations/MondayConnectorStatus";
 import AddIntegrationDialog from "@/components/integrations/AddIntegrationDialog";
 import useAuthedData from "@/lib/useAuthedData";
@@ -48,7 +47,7 @@ function Integrations() {
             {monday?.mondayConfigured
               ? monday.boardCount > 0
                 ? `${monday.boardCount} ${monday.boardCount === 1 ? "board" : "boards"} mirrored · updated ${relativeTime(monday.lastSync?.created_date)}`
-                : "Connected · turn on live sync below to mirror your boards"
+                : "Connected · your boards refresh every morning at 9am"
               : "Connect the shared Monday.com connector to pull your boards."}
           </p>
           <p>
@@ -59,12 +58,9 @@ function Integrations() {
             <MondayConnectorStatus />
           </div>
           {monday?.mondayConfigured ? (
-            <>
-              <div className="pt-1">
-                <LastSynced lastSync={monday.lastSync} />
-              </div>
-              <MondayLiveSync />
-            </>
+            <div className="pt-1">
+              <LastSynced lastSync={monday.lastSync} />
+            </div>
           ) : null}
         </IntegrationCard>
       </div>

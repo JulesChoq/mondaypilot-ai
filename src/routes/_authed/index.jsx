@@ -35,7 +35,7 @@ function Dashboard() {
     [preview],
   );
 
-  // A Monday change reaches us as a webhook, which writes a sync log entry: reload on it.
+  // The daily sync writes a sync log entry: reload the dashboard when one lands.
   useEffect(() => {
     const unsubscribe = base44.entities.SyncLog.subscribe((event) => {
       if (event?.type === "create") reload();
@@ -77,7 +77,7 @@ function Dashboard() {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <PreviewFloater />
-          <LastSynced lastSync={data?.lastSync} live={data?.liveSync?.liveBoards > 0} />
+          <LastSynced lastSync={data?.lastSync} />
         </div>
       </div>
 

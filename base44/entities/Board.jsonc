@@ -38,13 +38,6 @@
       "format": "date-time",
       "description": "When this board was last synced"
     },
-    "webhook_events": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      },
-      "description": "Monday webhook event types registered for this board, so changes sync automatically"
-    },
     "department": {
       "type": "string",
       "default": "unassigned",
