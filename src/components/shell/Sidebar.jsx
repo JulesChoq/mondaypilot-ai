@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Activity, ChevronLeft, ChevronRight, LayoutDashboard } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
-import ThemeToggle from "./ThemeToggle";
 import AccountMenu from "./AccountMenu";
 
 export const NAV = [{ to: "/", label: "Dashboard", icon: LayoutDashboard }];
@@ -81,8 +80,7 @@ export function SidebarContent({ status, onNavigate, collapsed = false, onToggle
           )
         ) : null}
 
-        <div className={collapsed ? "flex flex-col items-center gap-2" : "flex items-center gap-2"}>
-          <ThemeToggle compact={collapsed} className={collapsed ? "" : "flex-1"} />
+        <div className={collapsed ? "flex flex-col items-center gap-2" : "flex items-center justify-end gap-2"}>
           {onToggle ? (
             <button
               type="button"
