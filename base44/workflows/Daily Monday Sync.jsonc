@@ -1,0 +1,45 @@
+{
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 9 * * *",
+      "one_time_date": null,
+      "timezone": "America/New_York",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "daily_monday_sync",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "sync_boards": {
+          "call": "invoke_server_route",
+          "with": {
+            "path": "/api/monday-sync-now",
+            "method": "POST"
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Sync Monday boards",
+            "description": "Refresh all boards and items"
+          }
+        }
+      }
+    ]
+  },
+  "description": "Refreshes every Monday.com board and item in the app each morning at 9am.",
+  "name": "Daily Monday Sync"
+}

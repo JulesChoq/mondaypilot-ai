@@ -1,15 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
-import { isMondayConnected, mondayStatus, syncMondayBoards } from "@/lib/monday.server";
+import { isMondayConnected, mondayStatus } from "@/lib/monday.server";
 import { loadHolidayCalendar, loadHolidayOverlap } from "@/lib/holidays.server";
 import { generateBriefs, loadLatestBrief } from "@/lib/daily-brief.server";
 import { ALL_DEPARTMENTS, UNASSIGNED_DEPARTMENT } from "@/lib/departments";
-import {
-  WEBHOOK_EVENTS,
-  loadMondayWebhookStatus,
-  registerMondayWebhooks,
-} from "@/lib/monday-webhooks.server";
 import { statusTone, totalsByTone } from "@/lib/status";
 
 const pageItems = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
@@ -139,12 +134,6 @@ export const getDashboard = createServerFn({ method: "GET" })
       boards,
       lastSync: pageItems(syncPage)[0] ?? null,
       brief,
-      liveSync: {
-        boards: boards.length,
-        liveBoards: boards.filter(
-          (board) => (board.webhook_events ?? []).length >= WEBHOOK_EVENTS.length,
-        ).length,
-      },
       kpis: { ...totalsByTone(boards), score, scoreLabel: healthLabel(score) },
       viewer: { isAdmin, department, preview },
       departments: (departmentList?.items ?? [])
@@ -219,27 +208,6 @@ export const getHolidays = createServerFn({ method: "GET" })
       await base44.entities.MondayItem.filter({}, { sort: "due_date", limit: 400 }),
     );
     return loadHolidayOverlap(items);
-  });
-
-export const getMondayWebhookStatus = createServerFn({ method: "GET" })
-  .middleware([requireUser])
-  .handler(({ context }) => loadMondayWebhookStatus(context.getBase44()));
-
-// Turning live sync on is the only manual step: it subscribes Monday to this app and
-// mirrors the boards once, so the dashboard fills without a refresh button.
-export const enableMondayWebhooks = createServerFn({ method: "POST" })
-  .middleware([requireUser])
-  .handler(async ({ context }) => {
-    requireAdmin(context);
-    const base44 = context.getBase44().asServiceRole;
-    const result = await registerMondayWebhooks(base44);
-    const synced = await syncMondayBoards(base44);
-    await base44.entities.SyncLog.create({
-      status: "success",
-      boards_synced: synced.boards,
-      items_synced: synced.items,
-    });
-    return result;
   });
 
 export const getMondayConnection = createServerFn({ method: "GET" })

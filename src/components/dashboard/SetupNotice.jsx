@@ -10,14 +10,13 @@ export default function SetupNotice() {
         </span>
         <div className="max-w-2xl">
           <h2 className="font-display text-[26px] leading-tight tracking-tight">
-            Your boards appear as soon as Monday changes
+            Your boards refresh every morning at 9am
           </h2>
           <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
             MondayPilot reads everything through the shared{" "}
-            <span className="text-foreground/90">Monday.com connector</span> and listens for
-            Monday's webhook. Turn live sync on once in Integrations, and every item created,
-            renamed, moved or deleted refreshes this dashboard within a minute — nothing to press
-            afterwards.
+            <span className="text-foreground/90">Monday.com connector</span> and mirrors every
+            board once a day. Each morning every item created, renamed, moved or deleted shows up
+            in this dashboard — nothing to press.
           </p>
           <Link
             to="/integrations"
