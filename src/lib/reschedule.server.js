@@ -1,4 +1,4 @@
-import { statusTone } from "@/lib/status";
+import { englishStatus, statusTone } from "@/lib/status";
 
 const DAY_MS = 86400000;
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
@@ -38,7 +38,7 @@ export function nextWorkingDay(start, byDate = {}, maxDays = 30) {
 
 // Every unfinished item due within the horizon whose date is a weekend or a public
 // holiday, with the next feasible working day suggested for it.
-export function buildReschedulePlan(items = [], calendar, { horizonDays = 14 } = {}) {
+export function buildReschedulePlan(items = [], calendar, { horizonDays = 14, holidaysOnly = false } = {}) {
   if (!calendar?.ok) {
     return {
       ok: false,
@@ -59,7 +59,7 @@ export function buildReschedulePlan(items = [], calendar, { horizonDays = 14 } =
     if (statusTone(item.status_label || "") === "done") continue;
 
     const holiday = byDate[due];
-    if (!holiday && !isWeekend(due)) continue;
+    if (!holiday && (holidaysOnly || !isWeekend(due))) continue;
 
     const target = nextWorkingDay(due, byDate);
     if (!target || target.shift === 0) continue;
@@ -69,6 +69,7 @@ export function buildReschedulePlan(items = [], calendar, { horizonDays = 14 } =
       name: item.name,
       board: item.board_name || "",
       owner: String(item.owner_name ?? "").trim(),
+      status: englishStatus(item.status_label || ""),
       due,
       due_label: dayLabel(due),
       reason: holiday ? holiday.name : "Weekend",

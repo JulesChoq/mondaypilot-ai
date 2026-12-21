@@ -5,10 +5,13 @@ import { useAuth } from "@/lib/AuthContext";
 import { relativeTime } from "@/lib/format";
 
 const MAX_AGE_MS = 8 * 60 * 60 * 1000;
+// Briefs written before the holiday-deadline brief replaced the old portfolio summary.
+const HOLIDAY_BRIEF_SINCE = Date.parse("2026-12-21T00:00:00Z");
 
 const isStale = (brief) => {
   const time = brief?.generated_at ? new Date(brief.generated_at).getTime() : NaN;
-  return !Number.isFinite(time) || Date.now() - time > MAX_AGE_MS;
+  if (!Number.isFinite(time) || time < HOLIDAY_BRIEF_SINCE) return true;
+  return Date.now() - time > MAX_AGE_MS;
 };
 
 const normaliseActions = (actions = []) =>
@@ -54,7 +57,7 @@ export default function DailyBriefCard({ brief: initialBrief }) {
       <div className="relative flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
           <Sunrise className="h-3.5 w-3.5 text-primary" strokeWidth={1.9} />
-          Daily brief
+          Holiday deadline brief
         </div>
         <div className="flex items-center gap-3">
           <span className="font-mono text-[10px] tracking-tight text-muted-foreground">
@@ -81,7 +84,7 @@ export default function DailyBriefCard({ brief: initialBrief }) {
           <div className="h-3 w-11/12 animate-pulse rounded bg-secondary/70" />
           <p className="pt-1 text-[12px] text-muted-foreground">
             {busy
-              ? "Reading your boards and writing this morning's brief…"
+              ? "Checking every due date against the holiday calendar…"
               : "Your brief could not be written right now. Use the refresh button to try again."}
           </p>
         </div>
